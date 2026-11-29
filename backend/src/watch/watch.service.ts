@@ -1004,11 +1004,18 @@ export class WatchService {
   // ---------------------------------------------------------------------------
 
   async getRecentlyWatched(userId: string, limit = 20) {
+    // Busca mais episódios do que o limite para garantir que, após a
+    // deduplicação por série, ainda tenhamos itens suficientes para
+    // preencher o limite. Sem esse multiplicador, se o usuário assistiu
+    // muitos episódios de poucas séries, o `take: limit` trunca o resultado
+    // antes da deduplicação, fazendo séries mais antigas sumirem.
+    const episodeFetchLimit = limit * 5;
+
     const [episodeRows, movieRows] = await Promise.all([
       this.prisma.watchProgress.findMany({
         where: { userId },
         orderBy: { watchedAt: 'desc' },
-        take: limit,
+        take: episodeFetchLimit,
         select: {
           watchedAt: true,
           episode: {

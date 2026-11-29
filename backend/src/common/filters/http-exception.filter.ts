@@ -58,11 +58,18 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       }
     }
 
-    // Log com detalhes técnicos — nunca vai para o cliente
-    this.logger.error(
-      `${request.method} ${request.path} → ${status}`,
-      exception instanceof Error ? exception.stack : String(exception),
-    );
+    // 4xx são erros do cliente (token expirado, não autorizado, recurso não encontrado,
+    // validação, etc.) — logados como warn para não poluir alertas de produção.
+    // 5xx são falhas reais do servidor — logados como error com stack trace.
+    const logMessage = `${request.method} ${request.path} → ${status}`;
+    if (status >= 500) {
+      this.logger.error(
+        logMessage,
+        exception instanceof Error ? exception.stack : String(exception),
+      );
+    } else {
+      this.logger.warn(logMessage);
+    }
 
     const body: ErrorResponse = {
       statusCode: status,
