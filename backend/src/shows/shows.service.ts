@@ -63,11 +63,7 @@ export class ShowsService {
   }
 
   async getShowSeasons(tmdbId: number) {
-    const show = await this.prisma.show.findUnique({ where: { tmdbId } });
-
-    if (!show) {
-      throw new NotFoundException(SHOWS_MESSAGES.SHOW_NOT_FOUND);
-    }
+    const { show } = await this.tmdb.upsertShowShallow(tmdbId);
 
     return this.prisma.season.findMany({
       where: { showId: show.id },
@@ -76,18 +72,33 @@ export class ShowsService {
   }
 
   async getSeasonEpisodes(tmdbId: number, seasonNumber: number) {
-    const show = await this.prisma.show.findUnique({ where: { tmdbId } });
+    const { show } = await this.tmdb.upsertShowShallow(tmdbId);
 
-    if (!show) {
-      throw new NotFoundException(SHOWS_MESSAGES.SHOW_NOT_FOUND);
-    }
-
-    const season = await this.prisma.season.findUnique({
+    let season = await this.prisma.season.findUnique({
       where: { showId_seasonNumber: { showId: show.id, seasonNumber } },
       include: {
         episodes: { orderBy: { episodeNumber: 'asc' } },
       },
     });
+
+    // A temporada pode ainda não ter sido processada pelo job de background.
+    // Nesse caso, sincroniza na hora via TMDB antes de retornar 404.
+    if (!season) {
+      try {
+        await this.tmdb.upsertSeason(show.id, tmdbId, seasonNumber);
+      } catch {
+        // Se a TMDB não reconhece a temporada (número inválido), lança 404 amigável
+        // em vez de deixar o erro genérico virar 500.
+        throw new NotFoundException(SHOWS_MESSAGES.SEASON_NOT_FOUND);
+      }
+
+      season = await this.prisma.season.findUnique({
+        where: { showId_seasonNumber: { showId: show.id, seasonNumber } },
+        include: {
+          episodes: { orderBy: { episodeNumber: 'asc' } },
+        },
+      });
+    }
 
     if (!season) {
       throw new NotFoundException(SHOWS_MESSAGES.SEASON_NOT_FOUND);
