@@ -145,20 +145,43 @@ describe('AuthService', () => {
   // ---------------------------------------------------------------------------
 
   describe('login', () => {
-    it('deve retornar tokens quando credenciais sao validas', async () => {
+    it('deve retornar tokens quando credenciais sao validas (email)', async () => {
       const hashedPassword = await bcrypt.hash('password123', 10);
 
-      mockPrisma.user.findUnique.mockResolvedValue({
+      mockPrisma.user.findFirst.mockResolvedValue({
         id: 'uuid-1',
         email: 'test@test.com',
         passwordHash: hashedPassword,
         role: 'USER',
+        isActive: true,
       });
       mockPrisma.user.update.mockResolvedValue({});
       mockPrisma.refreshToken.create.mockResolvedValue({ id: 'token-1' });
 
       const result = await service.login({
+        identifier: 'test@test.com',
+        password: 'password123',
+      });
+
+      expect(result).toHaveProperty('accessToken');
+      expect(result).toHaveProperty('refreshToken');
+    });
+
+    it('deve retornar tokens quando credenciais sao validas (username)', async () => {
+      const hashedPassword = await bcrypt.hash('password123', 10);
+
+      mockPrisma.user.findFirst.mockResolvedValue({
+        id: 'uuid-1',
         email: 'test@test.com',
+        passwordHash: hashedPassword,
+        role: 'USER',
+        isActive: true,
+      });
+      mockPrisma.user.update.mockResolvedValue({});
+      mockPrisma.refreshToken.create.mockResolvedValue({ id: 'token-1' });
+
+      const result = await service.login({
+        identifier: 'testuser',
         password: 'password123',
       });
 
@@ -167,25 +190,26 @@ describe('AuthService', () => {
     });
 
     it('deve lancar UnauthorizedException quando usuario nao existe', async () => {
-      mockPrisma.user.findUnique.mockResolvedValue(null);
+      mockPrisma.user.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.login({ email: 'notexist@test.com', password: 'password123' }),
+        service.login({ identifier: 'notexist@test.com', password: 'password123' }),
       ).rejects.toThrow(UnauthorizedException);
     });
 
     it('deve lancar UnauthorizedException quando senha e incorreta', async () => {
       const hashedPassword = await bcrypt.hash('correct-password', 10);
 
-      mockPrisma.user.findUnique.mockResolvedValue({
+      mockPrisma.user.findFirst.mockResolvedValue({
         id: 'uuid-1',
         email: 'test@test.com',
         passwordHash: hashedPassword,
         role: 'USER',
+        isActive: true,
       });
 
       await expect(
-        service.login({ email: 'test@test.com', password: 'wrong-password' }),
+        service.login({ identifier: 'test@test.com', password: 'wrong-password' }),
       ).rejects.toThrow(UnauthorizedException);
     });
   });

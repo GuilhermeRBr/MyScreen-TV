@@ -19,11 +19,11 @@ export const AUTH_SWAGGER = {
     operation: {
       summary: 'Fazer login',
       description:
-        'Autentica o usuário com email e senha e define os cookies HttpOnly de acesso (15 min) e refresh (7 dias). Rate limit: 10 tentativas por minuto por IP.',
+        'Autentica o usuário com e-mail ou nome de usuário e senha, e define os cookies HttpOnly de acesso (15 min) e refresh (7 dias). Rate limit: 10 tentativas por minuto por IP.',
     },
     responses: {
       200: 'Login realizado. Cookies access_token e refresh_token definidos.',
-      401: 'Credenciais inválidas (email ou senha incorretos).',
+      401: 'Credenciais inválidas (e-mail, nome de usuário ou senha incorretos).',
       429: 'Muitas tentativas. Aguarde antes de tentar novamente.',
     },
   },

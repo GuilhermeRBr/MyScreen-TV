@@ -38,6 +38,11 @@ export const AUTH_DTO_MESSAGES = {
   DISPLAY_NAME_MIN: 'Nome deve ter pelo menos 2 caracteres',
   DISPLAY_NAME_MAX: 'Nome deve ter no máximo 100 caracteres',
 
+  // Identificador de login (email ou username)
+  IDENTIFIER_REQUIRED: 'E-mail ou nome de usuário é obrigatório',
+  IDENTIFIER_MIN: 'E-mail ou nome de usuário deve ter pelo menos 3 caracteres',
+  IDENTIFIER_MAX: 'E-mail ou nome de usuário deve ter no máximo 254 caracteres',
+
   // Token de recuperação de senha
   RESET_TOKEN_REQUIRED: 'Token é obrigatório',
 } as const;

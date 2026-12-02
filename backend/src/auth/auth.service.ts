@@ -76,10 +76,11 @@ export class AuthService {
   }
 
   async login(dto: LoginDto): Promise<TokenPair> {
-    const email = dto.email.trim().toLowerCase();
+    const identifier = dto.identifier.trim().toLowerCase();
+    const isEmail = identifier.includes('@');
 
-    const user = await this.prisma.user.findUnique({
-      where: { email },
+    const user = await this.prisma.user.findFirst({
+      where: isEmail ? { email: identifier } : { username: identifier },
     });
 
     if (!user) {

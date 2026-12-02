@@ -57,7 +57,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const redirect    = searchParams.get('redirect') ?? '/series';
 
-  const [email,    setEmail]    = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [visible,  setVisible]  = useState(false);
@@ -69,7 +69,7 @@ function LoginForm() {
     setError(null);
     setLoading(true);
     try {
-      await api.post('/auth/login', { email, password, rememberMe: remember });
+      await api.post('/auth/login', { identifier, password, rememberMe: remember });
       // router.refresh() força o Next.js a revalidar o estado do servidor
       // (incluindo cookies) antes de navegar, evitando race condition onde
       // o middleware bloqueia a rota por não ver o cookie ainda.
@@ -95,20 +95,20 @@ function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className={styles.form} noValidate>
 
-      {/* Campo e-mail */}
+      {/* Campo e-mail ou usuário */}
       <div className={styles.field}>
-        <label htmlFor="email" className={styles.label}>
+        <label htmlFor="identifier" className={styles.label}>
           E-mail ou usuário
         </label>
         <div className={styles.inputWrapper}>
           <IconUser className={styles.inputIcon} />
           <input
-            id="email"
+            id="identifier"
             type="text"
             autoComplete="username"
             required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
             className={styles.input}
             placeholder="Digite seu e-mail ou usuário"
             disabled={loading}
