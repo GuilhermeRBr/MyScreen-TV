@@ -9,6 +9,7 @@ interface Movie {
   id: number;
   title: string;
   poster_path: string | null;
+  vote_average?: number | null;
 }
 
 interface MoviesInfiniteGridProps {
@@ -45,6 +46,7 @@ export function MoviesInfiniteGrid({
             title={movie.title}
             posterPath={movie.poster_path}
             href={`/filme/${movie.id}`}
+            rating={movie.vote_average}
           />
         ))}
       </div>
