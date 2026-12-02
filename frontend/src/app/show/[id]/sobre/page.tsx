@@ -18,6 +18,7 @@ interface ShowDetail {
   episodeRuntime: number | null;
   numberOfSeasons: number;
   numberOfEpisodes: number;
+  certification: string | null;
   cast: Array<{
     id: string;
     name: string;
@@ -93,9 +94,14 @@ export default async function SobrePage({
         </p>
 
         <div className={styles.ratingRow}>
-          <span className={styles.ratingIcon} aria-hidden="true">
-            T
-          </span>
+          {show.certification && (
+            <span
+              className={styles.ratingIcon}
+              aria-label={`Classificação indicativa: ${show.certification}`}
+            >
+              {show.certification}
+            </span>
+          )}
           <div className={styles.stars} aria-hidden="true">
             {renderStars(show.voteAverage)}
           </div>

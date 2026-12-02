@@ -22,6 +22,7 @@ interface MovieDetail {
   genres: string[];
   voteAverage: number;
   voteCount: number;
+  certification: string | null;
   cast: CastMember[];
 }
 
@@ -89,9 +90,14 @@ export default async function FilmePage({
         </p>
 
         <div className={styles.ratingRow}>
-          <span className={styles.ratingIcon} aria-hidden="true">
-            T
-          </span>
+          {movie.certification && (
+            <span
+              className={styles.ratingIcon}
+              aria-label={`Classificação indicativa: ${movie.certification}`}
+            >
+              {movie.certification}
+            </span>
+          )}
           <div className={styles.stars} aria-hidden="true">
             {renderStars(movie.voteAverage)}
           </div>

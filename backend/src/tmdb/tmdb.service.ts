@@ -48,10 +48,16 @@ export class TmdbService {
 
     this.logger.log(`Sincronizando série tmdbId=${tmdbId}`);
 
-    const [tmdbShow, tmdbCredits] = await Promise.all([
+    const [tmdbShow, tmdbCredits, tmdbContentRatings] = await Promise.all([
       this.tmdb.getShow(tmdbId),
       this.tmdb.getShowCredits(tmdbId),
+      this.tmdb.getShowContentRatings(tmdbId),
     ]);
+
+    // Extrai a classificação indicativa do Brasil (BR).
+    const certification =
+      tmdbContentRatings.results.find((r) => r.iso_3166_1 === 'BR')?.rating ??
+      null;
 
     const show = await this.prisma.show.upsert({
       where: { tmdbId },
@@ -74,6 +80,7 @@ export class TmdbService {
         voteAverage: tmdbShow.vote_average,
         voteCount: tmdbShow.vote_count,
         episodeRuntime: tmdbShow.episode_run_time[0] ?? null,
+        certification,
         lastSyncedAt: new Date(),
       },
       update: {
@@ -94,6 +101,7 @@ export class TmdbService {
         voteAverage: tmdbShow.vote_average,
         voteCount: tmdbShow.vote_count,
         episodeRuntime: tmdbShow.episode_run_time[0] ?? null,
+        certification,
         lastSyncedAt: new Date(),
       },
     });
@@ -285,10 +293,23 @@ export class TmdbService {
 
     this.logger.log(`Sincronizando filme tmdbId=${tmdbId}`);
 
-    const [tmdbMovie, tmdbCredits] = await Promise.all([
+    const [tmdbMovie, tmdbCredits, tmdbReleaseDates] = await Promise.all([
       this.tmdb.getMovie(tmdbId),
       this.tmdb.getMovieCredits(tmdbId),
+      this.tmdb.getMovieReleaseDates(tmdbId),
     ]);
+
+    // Extrai a certificação do Brasil (BR). Preferência pelo tipo 3 (theatrical).
+    // Fallback: qualquer entrada com certificação não vazia.
+    const brEntry = tmdbReleaseDates.results.find(
+      (r) => r.iso_3166_1 === 'BR',
+    );
+    const certification =
+      brEntry?.release_dates.find(
+        (rd) => rd.type === 3 && rd.certification,
+      )?.certification ??
+      brEntry?.release_dates.find((rd) => rd.certification)?.certification ??
+      null;
 
     const movie = await this.prisma.movie.upsert({
       where: { tmdbId },
@@ -306,6 +327,7 @@ export class TmdbService {
         genres: tmdbMovie.genres.map((g) => g.name),
         voteAverage: tmdbMovie.vote_average,
         voteCount: tmdbMovie.vote_count,
+        certification,
         lastSyncedAt: new Date(),
       },
       update: {
@@ -321,6 +343,7 @@ export class TmdbService {
         genres: tmdbMovie.genres.map((g) => g.name),
         voteAverage: tmdbMovie.vote_average,
         voteCount: tmdbMovie.vote_count,
+        certification,
         lastSyncedAt: new Date(),
       },
     });
