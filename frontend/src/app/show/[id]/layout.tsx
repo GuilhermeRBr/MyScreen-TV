@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import styles from './layout.module.css';
 import { tmdbImage } from '@/lib/tmdb-image';
-import { IconDots } from '@/components/icons';
+import { IconDots, IconStar } from '@/components/icons';
 import { BackButton } from '@/components/BackButton/BackButton';
 import { ShowTabs } from '@/components/ShowTabs/ShowTabs';
 import { AddToSubscriptionButton } from '@/components/AddToSubscriptionButton/AddToSubscriptionButton';
@@ -78,7 +78,7 @@ export default async function ShowLayout({
 
   const backdropUrl = tmdbImage(show.backdropPath, 'w780');
   const rating = show.voteAverage
-    ? Math.round(show.voteAverage * 10) / 10
+    ? show.voteAverage.toFixed(1)
     : null;
 
   return (
@@ -139,7 +139,8 @@ export default async function ShowLayout({
               className={styles.ratingBadge}
               aria-label={`Avaliação: ${rating}`}
             >
-              T {rating}%
+              <IconStar width={11} height={11} aria-hidden="true" />
+              {rating}
             </span>
           )}
         </div>

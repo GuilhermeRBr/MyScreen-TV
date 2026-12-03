@@ -60,6 +60,27 @@ export interface TmdbMovie {
   vote_count: number;
 }
 
+export interface TmdbReleaseDatesResult {
+  iso_3166_1: string;
+  release_dates: Array<{
+    certification: string;
+    type: number;
+  }>;
+}
+
+export interface TmdbReleaseDates {
+  results: TmdbReleaseDatesResult[];
+}
+
+export interface TmdbContentRatingsResult {
+  iso_3166_1: string;
+  rating: string;
+}
+
+export interface TmdbContentRatings {
+  results: TmdbContentRatingsResult[];
+}
+
 export interface TmdbCredits {
   cast: TmdbCastMember[];
 }

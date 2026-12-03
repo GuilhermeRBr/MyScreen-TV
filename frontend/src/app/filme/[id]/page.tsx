@@ -4,6 +4,7 @@ import styles from './page.module.css';
 import { IconStar, IconClock, IconUser } from '@/components/icons';
 import { tmdbImage } from '@/lib/tmdb-image';
 import { HorizontalRow } from '@/components/HorizontalRow/HorizontalRow';
+import { TrailerPlayer } from '@/components/TrailerPlayer/TrailerPlayer';
 
 interface CastMember {
   id: string;
@@ -22,6 +23,8 @@ interface MovieDetail {
   genres: string[];
   voteAverage: number;
   voteCount: number;
+  certification: string | null;
+  trailerKey: string | null;
   cast: CastMember[];
 }
 
@@ -89,9 +92,14 @@ export default async function FilmePage({
         </p>
 
         <div className={styles.ratingRow}>
-          <span className={styles.ratingIcon} aria-hidden="true">
-            T
-          </span>
+          {movie.certification && (
+            <span
+              className={styles.ratingIcon}
+              aria-label={`Classificação indicativa: ${movie.certification}`}
+            >
+              {movie.certification}
+            </span>
+          )}
           <div className={styles.stars} aria-hidden="true">
             {renderStars(movie.voteAverage)}
           </div>
@@ -116,6 +124,11 @@ export default async function FilmePage({
           </div>
         )}
       </section>
+
+      {/* Trailer */}
+      {movie.trailerKey && (
+        <TrailerPlayer trailerKey={movie.trailerKey} title={movie.title} />
+      )}
 
       {/* Elenco */}
       {movie.cast.length > 0 && (
