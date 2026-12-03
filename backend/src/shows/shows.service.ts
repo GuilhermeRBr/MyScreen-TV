@@ -32,7 +32,7 @@ export class ShowsService {
       );
     }
 
-    const [cast, seasons] = await Promise.all([
+    const [cast, seasons, trailerKey] = await Promise.all([
       this.prisma.showCast.findMany({
         where: { showId: show.id },
         include: { cast: true },
@@ -43,6 +43,7 @@ export class ShowsService {
         where: { showId: show.id },
         select: { episodeCount: true },
       }),
+      this.tmdb.getShowTrailerKey(tmdbId),
     ]);
 
     const numberOfSeasons = seasons.length;
@@ -52,6 +53,7 @@ export class ShowsService {
       ...show,
       numberOfSeasons,
       numberOfEpisodes,
+      trailerKey,
       cast: cast.map((sc) => ({
         id: sc.cast.id,
         name: sc.cast.name,

@@ -4,6 +4,7 @@ import styles from './page.module.css';
 import { tmdbImage } from '@/lib/tmdb-image';
 import { IconStar, IconClock, IconUser, IconLayers, IconFilmStrip } from '@/components/icons';
 import { HorizontalRow } from '@/components/HorizontalRow/HorizontalRow';
+import { TrailerPlayer } from '@/components/TrailerPlayer/TrailerPlayer';
 
 interface ShowDetail {
   id: string;
@@ -19,6 +20,7 @@ interface ShowDetail {
   numberOfSeasons: number;
   numberOfEpisodes: number;
   certification: string | null;
+  trailerKey: string | null;
   cast: Array<{
     id: string;
     name: string;
@@ -142,6 +144,11 @@ export default async function SobrePage({
         </div>
 
       </section>
+
+      {/* Trailer */}
+      {show.trailerKey && (
+        <TrailerPlayer trailerKey={show.trailerKey} title={show.name} />
+      )}
 
       {/* Elenco */}
       {show.cast.length > 0 && (

@@ -450,22 +450,10 @@ export class TmdbService {
 
     const withTrailers = [];
     for (const movie of items) {
-      try {
-        const videos = await this.tmdb.getMovieVideos(movie.id);
-        const trailer =
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official,
-          ) ??
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer',
-          ) ??
-          videos.results.find((v) => v.site === 'YouTube') ??
-          null;
-
-        withTrailers.push({ ...movie, trailerKey: trailer?.key ?? null });
-      } catch {
-        withTrailers.push({ ...movie, trailerKey: null });
-      }
+      withTrailers.push({
+        ...movie,
+        trailerKey: await this.getMovieTrailerKey(movie.id),
+      });
     }
 
     return { results: withTrailers };
@@ -477,22 +465,10 @@ export class TmdbService {
 
     const withTrailers = [];
     for (const movie of shuffled) {
-      try {
-        const videos = await this.tmdb.getMovieVideos(movie.id);
-        const trailer =
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official,
-          ) ??
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer',
-          ) ??
-          videos.results.find((v) => v.site === 'YouTube') ??
-          null;
-
-        withTrailers.push({ ...movie, trailerKey: trailer?.key ?? null });
-      } catch {
-        withTrailers.push({ ...movie, trailerKey: null });
-      }
+      withTrailers.push({
+        ...movie,
+        trailerKey: await this.getMovieTrailerKey(movie.id),
+      });
     }
 
     return {
@@ -508,22 +484,10 @@ export class TmdbService {
 
     const withTrailers = [];
     for (const show of shuffled) {
-      try {
-        const videos = await this.tmdb.getShowVideos(show.id);
-        const trailer =
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official,
-          ) ??
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer',
-          ) ??
-          videos.results.find((v) => v.site === 'YouTube') ??
-          null;
-
-        withTrailers.push({ ...show, trailerKey: trailer?.key ?? null });
-      } catch {
-        withTrailers.push({ ...show, trailerKey: null });
-      }
+      withTrailers.push({
+        ...show,
+        trailerKey: await this.getShowTrailerKey(show.id),
+      });
     }
 
     return {
@@ -544,6 +508,36 @@ export class TmdbService {
   }
 
   // ---------------------------------------------------------------------------
+
+  async getShowTrailerKey(tmdbId: number): Promise<string | null> {
+    try {
+      const videos = await this.tmdb.getShowVideos(tmdbId);
+      return this.pickTrailerKey(videos.results);
+    } catch {
+      return null;
+    }
+  }
+
+  async getMovieTrailerKey(tmdbId: number): Promise<string | null> {
+    try {
+      const videos = await this.tmdb.getMovieVideos(tmdbId);
+      return this.pickTrailerKey(videos.results);
+    } catch {
+      return null;
+    }
+  }
+
+  private pickTrailerKey(
+    results: Array<{ site: string; type: string; official: boolean; key: string }>,
+  ): string | null {
+    const trailer =
+      results.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official) ??
+      results.find((v) => v.site === 'YouTube' && v.type === 'Trailer') ??
+      results.find((v) => v.site === 'YouTube') ??
+      null;
+
+    return trailer?.key ?? null;
+  }
 
   private isFreshCache(lastSyncedAt: Date | null): boolean {
     if (!lastSyncedAt) return false;

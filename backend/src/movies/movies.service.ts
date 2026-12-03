@@ -10,7 +10,10 @@ export class MoviesService {
   ) {}
 
   async getMovieDetail(tmdbId: number) {
-    const movie = await this.tmdb.upsertMovie(tmdbId);
+    const [movie, trailerKey] = await Promise.all([
+      this.tmdb.upsertMovie(tmdbId),
+      this.tmdb.getMovieTrailerKey(tmdbId),
+    ]);
 
     const cast = await this.prisma.movieCast.findMany({
       where: { movieId: movie.id },
@@ -25,6 +28,7 @@ export class MoviesService {
 
     return {
       ...movie,
+      trailerKey,
       cast: cast.map((mc) => ({
         id: mc.cast.id,
         name: mc.cast.name,
