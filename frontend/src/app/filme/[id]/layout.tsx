@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import styles from './layout.module.css';
 import { tmdbImage } from '@/lib/tmdb-image';
 import { BackButton } from '@/components/BackButton/BackButton';
+import { IconStar } from '@/components/icons';
 import {
   MovieHeaderProvider,
   MovieWatchButton,
@@ -71,7 +72,7 @@ export default async function FilmeLayout({
 
   const backdropUrl = tmdbImage(movie.backdropPath, 'w780');
   const rating = movie.voteAverage
-    ? Math.round(movie.voteAverage * 10) / 10
+    ? movie.voteAverage.toFixed(1)
     : null;
 
   const releaseYear = movie.releaseDate
@@ -130,7 +131,8 @@ export default async function FilmeLayout({
             className={styles.ratingBadge}
             aria-label={`Avaliação: ${rating}`}
           >
-            T {rating}%
+            <IconStar width={11} height={11} aria-hidden="true" />
+            {rating}
           </span>
         )}
       </div>

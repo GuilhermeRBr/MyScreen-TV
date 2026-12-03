@@ -71,6 +71,8 @@ const mockTmdbClient = {
   }),
   getMovie: jest.fn(),
   getMovieCredits: jest.fn().mockResolvedValue({ cast: [] }),
+  getMovieReleaseDates: jest.fn().mockResolvedValue({ results: [] }),
+  getShowContentRatings: jest.fn().mockResolvedValue({ results: [] }),
 };
 
 describe('TmdbService', () => {

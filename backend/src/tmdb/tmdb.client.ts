@@ -3,9 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import { Env } from '../env.validation';
 import {
   TmdbAggregateCredits,
+  TmdbContentRatings,
   TmdbCredits,
   TmdbMovie,
   TmdbMovieSearchItem,
+  TmdbReleaseDates,
   TmdbSearchResult,
   TmdbSeason,
   TmdbShow,
@@ -32,6 +34,13 @@ export class TmdbClient {
     return this.get<TmdbAggregateCredits>(`/tv/${tmdbId}/aggregate_credits`);
   }
 
+  async getShowContentRatings(tmdbId: number): Promise<TmdbContentRatings> {
+    // Content ratings são independentes de idioma.
+    return this.getWithoutLanguage<TmdbContentRatings>(
+      `/tv/${tmdbId}/content_ratings`,
+    );
+  }
+
   async getSeason(showTmdbId: number, seasonNumber: number): Promise<TmdbSeason> {
     return this.get<TmdbSeason>(`/tv/${showTmdbId}/season/${seasonNumber}`);
   }
@@ -42,6 +51,13 @@ export class TmdbClient {
 
   async getMovieCredits(tmdbId: number): Promise<TmdbCredits> {
     return this.get<TmdbCredits>(`/movie/${tmdbId}/credits`);
+  }
+
+  async getMovieReleaseDates(tmdbId: number): Promise<TmdbReleaseDates> {
+    // Busca sem parâmetro de idioma — release_dates são independentes de locale.
+    return this.getWithoutLanguage<TmdbReleaseDates>(
+      `/movie/${tmdbId}/release_dates`,
+    );
   }
 
   async getMovieVideos(tmdbId: number): Promise<TmdbVideos> {

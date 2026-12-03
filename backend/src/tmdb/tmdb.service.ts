@@ -48,10 +48,16 @@ export class TmdbService {
 
     this.logger.log(`Sincronizando série tmdbId=${tmdbId}`);
 
-    const [tmdbShow, tmdbCredits] = await Promise.all([
+    const [tmdbShow, tmdbCredits, tmdbContentRatings] = await Promise.all([
       this.tmdb.getShow(tmdbId),
       this.tmdb.getShowCredits(tmdbId),
+      this.tmdb.getShowContentRatings(tmdbId),
     ]);
+
+    // Extrai a classificação indicativa do Brasil (BR).
+    const certification =
+      tmdbContentRatings.results.find((r) => r.iso_3166_1 === 'BR')?.rating ??
+      null;
 
     const show = await this.prisma.show.upsert({
       where: { tmdbId },
@@ -74,6 +80,7 @@ export class TmdbService {
         voteAverage: tmdbShow.vote_average,
         voteCount: tmdbShow.vote_count,
         episodeRuntime: tmdbShow.episode_run_time[0] ?? null,
+        certification,
         lastSyncedAt: new Date(),
       },
       update: {
@@ -94,6 +101,7 @@ export class TmdbService {
         voteAverage: tmdbShow.vote_average,
         voteCount: tmdbShow.vote_count,
         episodeRuntime: tmdbShow.episode_run_time[0] ?? null,
+        certification,
         lastSyncedAt: new Date(),
       },
     });
@@ -285,10 +293,23 @@ export class TmdbService {
 
     this.logger.log(`Sincronizando filme tmdbId=${tmdbId}`);
 
-    const [tmdbMovie, tmdbCredits] = await Promise.all([
+    const [tmdbMovie, tmdbCredits, tmdbReleaseDates] = await Promise.all([
       this.tmdb.getMovie(tmdbId),
       this.tmdb.getMovieCredits(tmdbId),
+      this.tmdb.getMovieReleaseDates(tmdbId),
     ]);
+
+    // Extrai a certificação do Brasil (BR). Preferência pelo tipo 3 (theatrical).
+    // Fallback: qualquer entrada com certificação não vazia.
+    const brEntry = tmdbReleaseDates.results.find(
+      (r) => r.iso_3166_1 === 'BR',
+    );
+    const certification =
+      brEntry?.release_dates.find(
+        (rd) => rd.type === 3 && rd.certification,
+      )?.certification ??
+      brEntry?.release_dates.find((rd) => rd.certification)?.certification ??
+      null;
 
     const movie = await this.prisma.movie.upsert({
       where: { tmdbId },
@@ -306,6 +327,7 @@ export class TmdbService {
         genres: tmdbMovie.genres.map((g) => g.name),
         voteAverage: tmdbMovie.vote_average,
         voteCount: tmdbMovie.vote_count,
+        certification,
         lastSyncedAt: new Date(),
       },
       update: {
@@ -321,6 +343,7 @@ export class TmdbService {
         genres: tmdbMovie.genres.map((g) => g.name),
         voteAverage: tmdbMovie.vote_average,
         voteCount: tmdbMovie.vote_count,
+        certification,
         lastSyncedAt: new Date(),
       },
     });
@@ -427,22 +450,10 @@ export class TmdbService {
 
     const withTrailers = [];
     for (const movie of items) {
-      try {
-        const videos = await this.tmdb.getMovieVideos(movie.id);
-        const trailer =
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official,
-          ) ??
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer',
-          ) ??
-          videos.results.find((v) => v.site === 'YouTube') ??
-          null;
-
-        withTrailers.push({ ...movie, trailerKey: trailer?.key ?? null });
-      } catch {
-        withTrailers.push({ ...movie, trailerKey: null });
-      }
+      withTrailers.push({
+        ...movie,
+        trailerKey: await this.getMovieTrailerKey(movie.id),
+      });
     }
 
     return { results: withTrailers };
@@ -454,22 +465,10 @@ export class TmdbService {
 
     const withTrailers = [];
     for (const movie of shuffled) {
-      try {
-        const videos = await this.tmdb.getMovieVideos(movie.id);
-        const trailer =
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official,
-          ) ??
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer',
-          ) ??
-          videos.results.find((v) => v.site === 'YouTube') ??
-          null;
-
-        withTrailers.push({ ...movie, trailerKey: trailer?.key ?? null });
-      } catch {
-        withTrailers.push({ ...movie, trailerKey: null });
-      }
+      withTrailers.push({
+        ...movie,
+        trailerKey: await this.getMovieTrailerKey(movie.id),
+      });
     }
 
     return {
@@ -485,22 +484,10 @@ export class TmdbService {
 
     const withTrailers = [];
     for (const show of shuffled) {
-      try {
-        const videos = await this.tmdb.getShowVideos(show.id);
-        const trailer =
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official,
-          ) ??
-          videos.results.find(
-            (v) => v.site === 'YouTube' && v.type === 'Trailer',
-          ) ??
-          videos.results.find((v) => v.site === 'YouTube') ??
-          null;
-
-        withTrailers.push({ ...show, trailerKey: trailer?.key ?? null });
-      } catch {
-        withTrailers.push({ ...show, trailerKey: null });
-      }
+      withTrailers.push({
+        ...show,
+        trailerKey: await this.getShowTrailerKey(show.id),
+      });
     }
 
     return {
@@ -521,6 +508,36 @@ export class TmdbService {
   }
 
   // ---------------------------------------------------------------------------
+
+  async getShowTrailerKey(tmdbId: number): Promise<string | null> {
+    try {
+      const videos = await this.tmdb.getShowVideos(tmdbId);
+      return this.pickTrailerKey(videos.results);
+    } catch {
+      return null;
+    }
+  }
+
+  async getMovieTrailerKey(tmdbId: number): Promise<string | null> {
+    try {
+      const videos = await this.tmdb.getMovieVideos(tmdbId);
+      return this.pickTrailerKey(videos.results);
+    } catch {
+      return null;
+    }
+  }
+
+  private pickTrailerKey(
+    results: Array<{ site: string; type: string; official: boolean; key: string }>,
+  ): string | null {
+    const trailer =
+      results.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official) ??
+      results.find((v) => v.site === 'YouTube' && v.type === 'Trailer') ??
+      results.find((v) => v.site === 'YouTube') ??
+      null;
+
+    return trailer?.key ?? null;
+  }
 
   private isFreshCache(lastSyncedAt: Date | null): boolean {
     if (!lastSyncedAt) return false;

@@ -94,6 +94,7 @@ model Show {
   voteAverage    Float    @default(0)
   voteCount      Int      @default(0)
   episodeRuntime Int?     // minutos
+  certification  String?  // classificação indicativa (ex: "L", "10", "12", "14", "16", "18")
   lastSyncedAt   DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -211,6 +212,7 @@ model Movie {
   genres        String[]
   voteAverage   Float    @default(0)
   voteCount     Int      @default(0)
+  certification String?  // classificação indicativa (ex: "L", "10", "12", "14", "16", "18")
   lastSyncedAt  DateTime?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt

@@ -33,12 +33,25 @@
   transition: width 0.3s ease;
 }
 
-.statusBadge {
+.ratingBadge {
   position: absolute;
   bottom: var(--space-2);
-  left: 0;
-  right: 0;
-  height: 3px;
+  left: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background-color: rgba(0, 0, 0, 0.72);
+  color: var(--color-text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  line-height: 1;
+}
+
+.ratingBadge svg {
+  color: var(--color-accent);
+  flex-shrink: 0;
 }
 
 .placeholder {

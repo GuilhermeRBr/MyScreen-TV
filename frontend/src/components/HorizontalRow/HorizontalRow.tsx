@@ -10,6 +10,7 @@ export interface HorizontalRowItem {
   name?: string;
   title?: string;
   poster_path: string | null;
+  vote_average?: number | null;
 }
 
 interface HorizontalRowProps {
@@ -172,6 +173,7 @@ export function HorizontalRow({
                 title={label}
                 posterPath={item.poster_path}
                 href={href}
+                rating={item.vote_average}
               />
             );
           })}

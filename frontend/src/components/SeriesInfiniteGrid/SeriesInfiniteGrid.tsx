@@ -9,6 +9,7 @@ interface Show {
   id: number;
   name: string;
   poster_path: string | null;
+  vote_average?: number | null;
 }
 
 interface SeriesInfiniteGridProps {
@@ -45,6 +46,7 @@ export function SeriesInfiniteGrid({
             title={show.name}
             posterPath={show.poster_path}
             href={`/show/${show.id}/sobre`}
+            rating={show.vote_average}
           />
         ))}
       </div>

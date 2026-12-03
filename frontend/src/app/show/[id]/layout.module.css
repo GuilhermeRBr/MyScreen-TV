@@ -94,12 +94,19 @@
 }
 
 .ratingBadge {
-  background-color: var(--color-accent);
-  color: var(--color-text-on-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-primary);
   font-size: var(--font-size-xs);
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 3px 7px;
   border-radius: var(--radius-sm);
-  letter-spacing: 0.02em;
+  line-height: 1;
 }
 
+.ratingBadge svg {
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
