@@ -24,7 +24,10 @@ interface Movie {
 type WatchStatus = 'WATCHLIST' | 'WATCHED' | null;
 
 async function getMovie(id: string): Promise<Movie | null> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+  const apiUrl =
+    process.env.BACKEND_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    'http://localhost:3001';
 
   try {
     const res = await fetch(`${apiUrl}/movies/${id}`, {
@@ -39,7 +42,10 @@ async function getMovie(id: string): Promise<Movie | null> {
 }
 
 async function getWatchStatus(movieId: string): Promise<{ status: WatchStatus; rewatchCount: number }> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+  const apiUrl =
+    process.env.BACKEND_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    'http://localhost:3001';
 
   try {
     const res = await serverFetch(
