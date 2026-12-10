@@ -42,7 +42,10 @@ function randomPage(): number {
 }
 
 async function getInitialMovieFeed(): Promise<FeedResponse<FeedMovie>> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+  const apiUrl =
+    process.env.BACKEND_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    'http://localhost:3001';
   try {
     const res = await fetch(`${apiUrl}/movies/feed?page=${randomPage()}`, {
       cache: 'no-store',
@@ -55,7 +58,10 @@ async function getInitialMovieFeed(): Promise<FeedResponse<FeedMovie>> {
 }
 
 async function getInitialShowFeed(): Promise<FeedResponse<FeedShow>> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+  const apiUrl =
+    process.env.BACKEND_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    'http://localhost:3001';
   try {
     const res = await fetch(`${apiUrl}/shows/feed?page=${randomPage()}`, {
       cache: 'no-store',
