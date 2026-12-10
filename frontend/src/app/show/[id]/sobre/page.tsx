@@ -30,7 +30,10 @@ interface ShowDetail {
 }
 
 async function getShowDetail(id: string): Promise<ShowDetail | null> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+  const apiUrl =
+    process.env.BACKEND_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    'http://localhost:3001';
 
   try {
     const res = await fetch(`${apiUrl}/shows/${id}`, {

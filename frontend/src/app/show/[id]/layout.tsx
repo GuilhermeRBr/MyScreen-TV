@@ -30,7 +30,10 @@ type ShowStatus =
   | null;
 
 async function getShow(id: string): Promise<Show | null> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+  const apiUrl =
+    process.env.BACKEND_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    'http://localhost:3001';
 
   try {
     const res = await fetch(`${apiUrl}/shows/${id}`, {
@@ -45,7 +48,10 @@ async function getShow(id: string): Promise<Show | null> {
 }
 
 async function getSubscriptionStatus(showId: string): Promise<ShowStatus> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+  const apiUrl =
+    process.env.BACKEND_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    'http://localhost:3001';
 
   try {
     const res = await serverFetch(
