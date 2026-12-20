@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import { Logo } from '@/components/Logo/Logo';
+import { TermosModal } from '@/components/TermosModal/TermosModal';
 import {
   IconTv,
   IconBolt,
@@ -99,7 +100,7 @@ const FEATURES: Feature[] = [
 ];
 
 /* ---- Tipos de erro ---- */
-type FieldErrors = Partial<Record<'email' | 'username' | 'displayName' | 'password' | 'confirmPassword', string>>;
+type FieldErrors = Partial<Record<'email' | 'username' | 'displayName' | 'password' | 'confirmPassword' | 'acceptedTerms', string>>;
 
 function validateForm(
   email: string,
@@ -107,6 +108,7 @@ function validateForm(
   displayName: string,
   password: string,
   confirmPassword: string,
+  acceptedTerms: boolean,
 ): FieldErrors {
   const errors: FieldErrors = {};
 
@@ -169,6 +171,10 @@ function validateForm(
     errors.confirmPassword = 'As senhas não coincidem';
   }
 
+  if (!acceptedTerms) {
+    errors.acceptedTerms = 'Você deve aceitar os Termos e Condições para criar uma conta';
+  }
+
   return errors;
 }
 
@@ -182,6 +188,7 @@ function parseApiError(err: ApiError): FieldErrors {
       password: 'password',
       confirmPassword: 'confirmPassword',
       displayName: 'displayName',
+      acceptedTerms: 'acceptedTerms',
     };
 
     for (const item of err.errors) {
@@ -275,6 +282,8 @@ function CadastroForm() {
   const [displayName,     setDisplayName]     = useState('');
   const [password,        setPassword]        = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [acceptedTerms,   setAcceptedTerms]   = useState(false);
+  const [termosOpen,      setTermosOpen]      = useState(false);
   const [fieldErrors,     setFieldErrors]     = useState<FieldErrors>({});
   const [generalError,    setGeneralError]    = useState<string | null>(null);
   const [loading,         setLoading]         = useState(false);
@@ -287,7 +296,7 @@ function CadastroForm() {
     e.preventDefault();
     setGeneralError(null);
 
-    const localErrors = validateForm(email, username, displayName, password, confirmPassword);
+    const localErrors = validateForm(email, username, displayName, password, confirmPassword, acceptedTerms);
     if (Object.keys(localErrors).length > 0) {
       setFieldErrors(localErrors);
       return;
@@ -297,7 +306,7 @@ function CadastroForm() {
     setLoading(true);
 
     try {
-      await api.post('/auth/register', { email, username, displayName, password, confirmPassword });
+      await api.post('/auth/register', { email, username, displayName, password, confirmPassword, acceptedTerms });
       router.push('/series');
     } catch (err) {
       if (err instanceof ApiError) {
@@ -429,6 +438,43 @@ function CadastroForm() {
         <p role="alert" className={styles.error}>
           {generalError}
         </p>
+      )}
+
+      {/* Aceitar termos */}
+      <div className={styles.termsField}>
+        <label className={styles.termsLabel}>
+          <input
+            type="checkbox"
+            className={styles.termsCheckbox}
+            checked={acceptedTerms}
+            onChange={(e) => {
+              setAcceptedTerms(e.target.checked);
+              clearField('acceptedTerms');
+            }}
+            disabled={loading}
+            aria-invalid={Boolean(fieldErrors.acceptedTerms)}
+            aria-describedby={fieldErrors.acceptedTerms ? 'acceptedTerms-error' : undefined}
+          />
+          <span>
+            Li e aceito os{' '}
+            <button
+              type="button"
+              className={styles.termsLink}
+              onClick={() => setTermosOpen(true)}
+            >
+              Termos e Condições de Uso
+            </button>
+          </span>
+        </label>
+        {fieldErrors.acceptedTerms && (
+          <span id="acceptedTerms-error" role="alert" className={styles.fieldError}>
+            {fieldErrors.acceptedTerms}
+          </span>
+        )}
+      </div>
+
+      {termosOpen && (
+        <TermosModal onClose={() => setTermosOpen(false)} />
       )}
 
       <button type="submit" className={styles.button} disabled={loading}>
