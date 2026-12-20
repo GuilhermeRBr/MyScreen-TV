@@ -45,4 +45,7 @@ export const AUTH_DTO_MESSAGES = {
 
   // Token de recuperação de senha
   RESET_TOKEN_REQUIRED: 'Token é obrigatório',
+
+  // Termos e condições
+  TERMS_REQUIRED: 'Você deve aceitar os Termos e Condições para criar uma conta',
 } as const;
