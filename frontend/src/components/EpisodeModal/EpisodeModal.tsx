@@ -16,6 +16,7 @@ import {
   IconUser,
 } from '@/components/icons';
 import { WatchedEpisodeModal } from '@/components/WatchedEpisodeModal/WatchedEpisodeModal';
+import { PaginationDots } from '@/components/PaginationDots/PaginationDots';
 
 // ---------------------------------------------------------------------------
 // Tipos
@@ -119,6 +120,13 @@ export function EpisodeModal({
 
   const episodeCache = useRef<Map<string, EpisodeDetail>>(new Map());
   const scrollRef = useRef<HTMLDivElement>(null);
+  const closingRef = useRef(false);
+
+  function safeClose() {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    onClose();
+  }
 
   // Popula cache com o episódio inicial
   useEffect(() => {
@@ -165,7 +173,7 @@ export function EpisodeModal({
   // ---- Fechar com Esc ----
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') safeClose();
       if (e.key === 'ArrowLeft') goToPrev();
       if (e.key === 'ArrowRight') goToNext();
     }
@@ -206,12 +214,49 @@ export function EpisodeModal({
     [loadingNavigation, showTmdbId],
   );
 
+  /**
+   * Navega para o último episódio de uma temporada.
+   * Busca o ep 1 para obter totalEpisodesInSeason, depois vai para o último.
+   * Se o ep 1 já estiver em cache, não faz requisição extra.
+   */
+  const navigateToLastEpisodeOfSeason = useCallback(
+    async (seasonNumber: number) => {
+      if (loadingNavigation) return;
+
+      // Tenta obter totalEpisodesInSeason do cache (qualquer ep da temporada serve)
+      const cachedEp1Key = `${seasonNumber}-1`;
+      const cached = episodeCache.current.get(cachedEp1Key);
+
+      if (cached) {
+        navigateTo(seasonNumber, cached.totalEpisodesInSeason);
+        return;
+      }
+
+      // Busca o ep 1 para descobrir quantos eps tem a temporada
+      setLoadingNavigation(true);
+      try {
+        const detail = await api.get<EpisodeDetail>(
+          `/shows/${showTmdbId}/seasons/${seasonNumber}/episodes/1`,
+        );
+        episodeCache.current.set(cachedEp1Key, detail);
+        // Agora vai direto para o último
+        navigateTo(seasonNumber, detail.totalEpisodesInSeason);
+      } catch {
+        // Fallback: vai para o ep 1 se não conseguir descobrir o total
+        navigateTo(seasonNumber, 1);
+      } finally {
+        setLoadingNavigation(false);
+      }
+    },
+    [loadingNavigation, showTmdbId, navigateTo],
+  );
+
   function goToPrev() {
     if (!hasPrev) return;
     if (episode.episodeNumber > 1) {
       navigateTo(episode.seasonNumber, episode.episodeNumber - 1);
     } else if (episode.seasonNumber > 1) {
-      navigateTo(episode.seasonNumber - 1, 1);
+      navigateToLastEpisodeOfSeason(episode.seasonNumber - 1);
     }
   }
 
@@ -358,7 +403,7 @@ export function EpisodeModal({
         role="dialog"
         aria-modal="true"
         aria-label={`Detalhes: ${episode.name}`}
-        onClick={onClose}
+        onClick={safeClose}
       >
         {/* Painel principal com scroll */}
         <div
@@ -368,40 +413,74 @@ export function EpisodeModal({
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {/* Imagem de destaque + controles sobrepostos */}
-          <div className={styles.stillWrapper}>
-            {stillUrl ? (
-              <Image
-                src={stillUrl}
-                alt={episode.name}
-                fill
-                className={styles.stillImage}
-                sizes="(max-width: 480px) 100vw, 780px"
-                priority
+          {/* Dots de navegação — janela deslizante estilo Instagram */}
+          {episode.totalEpisodesInSeason > 1 && (
+            <div className={styles.dotsRow}>
+              <PaginationDots
+                total={episode.totalEpisodesInSeason}
+                current={episode.episodeNumber - 1}
               />
-            ) : (
-              <div className={styles.stillPlaceholder}>
-                <span className={styles.stillPlaceholderText}>Imagem indisponível</span>
-              </div>
-            )}
-            <div className={styles.stillOverlay} aria-hidden="true" />
+            </div>
+          )}
 
-            {/* Barra superior: fechar + código do episódio */}
-            <div className={styles.topBar}>
+          {/* Imagem de destaque + botão de check sobreposto */}
+          <div className={styles.stillContainer}>
+            <div className={styles.stillWrapper}>
+              {stillUrl ? (
+                <Image
+                  src={stillUrl}
+                  alt={episode.name}
+                  fill
+                  className={styles.stillImage}
+                  sizes="(max-width: 480px) 100vw, 780px"
+                  priority
+                />
+              ) : (
+                <div className={styles.stillPlaceholder}>
+                  <span className={styles.stillPlaceholderText}>Imagem indisponível</span>
+                </div>
+              )}
+              <div className={styles.stillOverlay} aria-hidden="true" />
+
+              {/* Barra superior: fechar + código do episódio */}
+              <div className={styles.topBar}>
+                <button
+                  className={styles.closeButton}
+                  onClick={safeClose}
+                  aria-label="Fechar"
+                >
+                  <IconChevronLeft width={22} height={22} />
+                </button>
+                <span className={styles.episodeCode}>
+                  T{String(episode.seasonNumber).padStart(2, '0')} | E{String(episode.episodeNumber).padStart(2, '0')}
+                </span>
+                <div className={styles.topBarSpacer} aria-hidden="true" />
+              </div>
+
+              {/* Navegação anterior/próximo sobre a imagem (desktop) */}
               <button
-                className={styles.closeButton}
-                onClick={onClose}
-                aria-label="Fechar"
+                className={`${styles.navButton} ${styles.navButtonPrev} ${!hasPrev ? styles.navButtonDisabled : ''}`}
+                onClick={goToPrev}
+                disabled={!hasPrev || loadingNavigation}
+                aria-label="Episódio anterior"
               >
-                <IconChevronLeft width={22} height={22} />
-              </button>
-              <span className={styles.episodeCode}>
-                T{String(episode.seasonNumber).padStart(2, '0')} | E{String(episode.episodeNumber).padStart(2, '0')}
-              </span>
-              <div className={styles.topBarSpacer} aria-hidden="true" />
+              <IconChevronLeft width={22} height={22} />
+            </button>
+            <button
+              className={`${styles.navButton} ${styles.navButtonNext}`}
+              onClick={goToNext}
+              disabled={loadingNavigation}
+              aria-label="Próximo episódio"
+            >
+              <IconChevronRight width={22} height={22} />
+            </button>
+
+            {loadingNavigation && (
+              <div className={styles.loadingBar} aria-hidden="true" />
+            )}
             </div>
 
-            {/* Check sobreposto no canto inferior direito da imagem */}
+            {/* Check sobreposto no canto inferior direito — fora do stillWrapper para não ser cortado */}
             <button
               className={`${styles.checkOverlay} ${watchStatus.watched ? styles.checkOverlayWatched : ''}`}
               onClick={handleToggleWatched}
@@ -418,28 +497,6 @@ export function EpisodeModal({
                 <IconCheck width={18} height={18} />
               )}
             </button>
-
-            {/* Navegação anterior/próximo sobre a imagem (desktop) */}
-            <button
-              className={`${styles.navButton} ${styles.navButtonPrev} ${!hasPrev ? styles.navButtonDisabled : ''}`}
-              onClick={goToPrev}
-              disabled={!hasPrev || loadingNavigation}
-              aria-label="Episódio anterior"
-            >
-              <IconChevronLeft width={22} height={22} />
-            </button>
-            <button
-              className={`${styles.navButton} ${styles.navButtonNext}`}
-              onClick={goToNext}
-              disabled={loadingNavigation}
-              aria-label="Próximo episódio"
-            >
-              <IconChevronRight width={22} height={22} />
-            </button>
-
-            {loadingNavigation && (
-              <div className={styles.loadingBar} aria-hidden="true" />
-            )}
           </div>
 
           {/* Conteúdo textual */}

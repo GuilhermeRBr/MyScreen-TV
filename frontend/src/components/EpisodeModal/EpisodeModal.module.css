@@ -15,14 +15,15 @@
 
 .panel {
   background-color: var(--color-bg-primary);
-  border-radius: 16px 16px 0 0;
+  border-radius: 16px;
   flex: 1;
   max-height: 94dvh;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  margin: 0 var(--space-4) var(--space-6);
+  padding-bottom: env(safe-area-inset-bottom);
   animation: slideUp 0.26s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -30,7 +31,20 @@
   display: none;
 }
 
+/* ---- Dots de navegação ---- */
+
+.dotsRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+}
+
 /* ---- Imagem de destaque ---- */
+
+.stillContainer {
+  position: relative;
+}
 
 .stillWrapper {
   position: relative;
@@ -38,6 +52,8 @@
   aspect-ratio: 16 / 9;
   background-color: var(--color-bg-elevated);
   flex-shrink: 0;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
 }
 
 .stillImage {
