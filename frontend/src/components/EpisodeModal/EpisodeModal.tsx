@@ -358,11 +358,13 @@ export function EpisodeModal({
         role="dialog"
         aria-modal="true"
         aria-label={`Detalhes: ${episode.name}`}
+        onClick={onClose}
       >
         {/* Painel principal com scroll */}
         <div
           className={styles.panel}
           ref={scrollRef}
+          onClick={(e) => e.stopPropagation()}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >

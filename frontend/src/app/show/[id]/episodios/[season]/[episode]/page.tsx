@@ -1,81 +1,50 @@
-import { notFound } from 'next/navigation';
-import { EpisodeDetailClient } from './EpisodeDetailClient';
+'use client';
 
-interface EpisodeDetailPageParams {
-  id: string;
-  season: string;
-  episode: string;
-}
+import { use } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { api } from '@/lib/api';
+import { EpisodeModal, type EpisodeDetail } from '@/components/EpisodeModal/EpisodeModal';
 
-interface EpisodeDetail {
-  id: string;
-  tmdbId: number;
-  episodeNumber: number;
-  seasonNumber: number;
-  seasonName: string;
-  showId: string;
-  showName: string;
-  showTmdbId: number;
-  name: string;
-  overview: string | null;
-  stillPath: string | null;
-  airDate: string | null;
-  runtime: number | null;
-  voteAverage: number;
-  voteCount: number;
-  totalEpisodesInSeason: number;
-  guestStars: Array<{
-    id: number;
-    name: string;
-    character: string;
-    profilePath: string | null;
-  }>;
-  crew: Array<{
-    id: number;
-    name: string;
-    job: string;
-    profilePath: string | null;
+interface EpisodeDetailPageProps {
+  params: Promise<{
+    id: string;
+    season: string;
+    episode: string;
   }>;
 }
 
-async function getEpisodeDetail(
-  showTmdbId: string,
-  seasonNumber: string,
-  episodeNumber: string,
-): Promise<EpisodeDetail | null> {
-  const apiUrl =
-    process.env.BACKEND_URL ??
-    process.env.NEXT_PUBLIC_API_URL ??
-    'http://localhost:3001';
+export default function EpisodeDetailPage({ params }: EpisodeDetailPageProps) {
+  const { id, season, episode } = use(params);
+  const router = useRouter();
 
-  try {
-    const res = await fetch(
-      `${apiUrl}/shows/${showTmdbId}/seasons/${seasonNumber}/episodes/${episodeNumber}`,
-      { cache: 'no-store' },
-    );
+  const [detail, setDetail] = useState<EpisodeDetail | null>(null);
+  const [notFound, setNotFound] = useState(false);
 
-    if (!res.ok) return null;
-    return res.json() as Promise<EpisodeDetail>;
-  } catch {
+  useEffect(() => {
+    api
+      .get<EpisodeDetail>(`/shows/${id}/seasons/${season}/episodes/${episode}`)
+      .then(setDetail)
+      .catch(() => setNotFound(true));
+  }, [id, season, episode]);
+
+  function handleClose() {
+    router.push(`/show/${id}/episodios`);
+  }
+
+  if (notFound) {
     return null;
   }
-}
 
-export default async function EpisodeDetailPage({
-  params,
-}: {
-  params: EpisodeDetailPageParams;
-}) {
-  const episode = await getEpisodeDetail(params.id, params.season, params.episode);
-
-  if (!episode) {
-    notFound();
+  if (!detail) {
+    return null;
   }
 
   return (
-    <EpisodeDetailClient
-      episode={episode}
-      showTmdbId={params.id}
+    <EpisodeModal
+      showTmdbId={id}
+      initialEpisode={detail}
+      onClose={handleClose}
     />
   );
 }

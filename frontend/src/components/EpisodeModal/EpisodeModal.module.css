@@ -1,25 +1,29 @@
 /* ============================================================
-   EpisodeModal — modal de tela cheia
+   EpisodeModal — bottom sheet sobre a tela de episódios
    ============================================================ */
 
 .overlay {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background-color: var(--color-bg-primary);
+  background-color: rgba(0, 0, 0, 0.6);
   display: flex;
   flex-direction: column;
-  animation: slideUp 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+  justify-content: flex-end;
+  animation: fadeDim 0.2s ease forwards;
 }
 
 .panel {
+  background-color: var(--color-bg-primary);
+  border-radius: 16px 16px 0 0;
   flex: 1;
+  max-height: 94dvh;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  /* Respeita a barra de navegação do app */
   padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  animation: slideUp 0.26s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .panel::-webkit-scrollbar {
@@ -483,6 +487,11 @@
 }
 
 /* ---- Animações ---- */
+
+@keyframes fadeDim {
+  from { background-color: rgba(0, 0, 0, 0); }
+  to   { background-color: rgba(0, 0, 0, 0.6); }
+}
 
 @keyframes slideUp {
   from {
