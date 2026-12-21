@@ -8,6 +8,7 @@ import { tmdbImage } from '@/lib/tmdb-image';
 import { api } from '@/lib/api';
 import {
   IconCheck,
+  IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
   IconClock,
@@ -114,6 +115,7 @@ export function EpisodeModal({
   const [loadingStatus, setLoadingStatus] = useState(true);
   const [loadingNavigation, setLoadingNavigation] = useState(false);
   const [showWatchedModal, setShowWatchedModal] = useState(false);
+  const [castOpen, setCastOpen] = useState(false);
 
   const episodeCache = useRef<Map<string, EpisodeDetail>>(new Map());
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -483,57 +485,75 @@ export function EpisodeModal({
               )}
             </section>
 
-            {/* Elenco convidado */}
-            {episode.guestStars.length > 0 && (
+            {/* Elenco e equipe técnica */}
+            {(episode.guestStars.length > 0 || episode.crew.length > 0) && (
               <section className={styles.section}>
-                <h2 className={styles.sectionTitle}>Elenco convidado</h2>
-                <ul className={styles.castList} role="list">
-                  {episode.guestStars.map((star) => {
-                    const profileUrl = tmdbImage(star.profilePath, 'w92');
-                    return (
-                      <li key={star.id} className={styles.castItem}>
-                        <div className={styles.castAvatar}>
-                          {profileUrl ? (
-                            <Image
-                              src={profileUrl}
-                              alt={star.name}
-                              width={44}
-                              height={44}
-                              className={styles.castAvatarImage}
-                            />
-                          ) : (
-                            <IconUser
-                              width={22}
-                              height={22}
-                              style={{ color: 'var(--color-text-muted)' }}
-                            />
-                          )}
-                        </div>
-                        <div className={styles.castInfo}>
-                          <span className={styles.castName}>{star.name}</span>
-                          {star.character && (
-                            <span className={styles.castCharacter}>{star.character}</span>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            )}
-
-            {/* Equipe técnica */}
-            {episode.crew.length > 0 && (
-              <section className={styles.section}>
-                <h2 className={styles.sectionTitle}>Equipe técnica</h2>
-                <ul className={styles.crewList} role="list">
-                  {episode.crew.map((member) => (
-                    <li key={`${member.id}-${member.job}`} className={styles.crewItem}>
-                      <span className={styles.crewJob}>{member.job}</span>
-                      <span className={styles.crewName}>{member.name}</span>
-                    </li>
-                  ))}
-                </ul>
+                <button
+                  className={styles.accordionHeader}
+                  onClick={() => setCastOpen((v) => !v)}
+                  aria-expanded={castOpen}
+                >
+                  <h2 className={styles.sectionTitle}>Elenco</h2>
+                  <IconChevronDown
+                    width={16}
+                    height={16}
+                    className={`${styles.accordionIcon} ${castOpen ? styles.accordionIconOpen : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {castOpen && (
+                  <>
+                    {episode.guestStars.length > 0 && (
+                      <ul className={styles.castList} role="list">
+                        {episode.guestStars.map((star) => {
+                          const profileUrl = tmdbImage(star.profilePath, 'w92');
+                          return (
+                            <li key={star.id} className={styles.castItem}>
+                              <div className={styles.castAvatar}>
+                                {profileUrl ? (
+                                  <Image
+                                    src={profileUrl}
+                                    alt={star.name}
+                                    width={44}
+                                    height={44}
+                                    className={styles.castAvatarImage}
+                                  />
+                                ) : (
+                                  <IconUser
+                                    width={22}
+                                    height={22}
+                                    style={{ color: 'var(--color-text-muted)' }}
+                                  />
+                                )}
+                              </div>
+                              <div className={styles.castInfo}>
+                                <span className={styles.castName}>{star.name}</span>
+                                {star.character && (
+                                  <span className={styles.castCharacter}>{star.character}</span>
+                                )}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                    {episode.crew.length > 0 && (
+                      <>
+                        {episode.guestStars.length > 0 && (
+                          <p className={styles.crewSubtitle}>Equipe técnica</p>
+                        )}
+                        <ul className={styles.crewList} role="list">
+                          {episode.crew.map((member) => (
+                            <li key={`${member.id}-${member.job}`} className={styles.crewItem}>
+                              <span className={styles.crewJob}>{member.job}</span>
+                              <span className={styles.crewName}>{member.name}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </>
+                )}
               </section>
             )}
           </div>

@@ -300,6 +300,37 @@
   letter-spacing: 0.03em;
 }
 
+/* ---- Acordeão ---- */
+
+.accordionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+}
+
+.accordionHeader:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.accordionIcon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  transition: transform 0.2s ease;
+}
+
+.accordionIconOpen {
+  transform: rotate(180deg);
+}
+
 .overview {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
@@ -369,6 +400,15 @@
 }
 
 /* ---- Equipe técnica ---- */
+
+.crewSubtitle {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: var(--space-2);
+}
 
 .crewList {
   display: flex;
