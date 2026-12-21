@@ -536,33 +536,6 @@ export function EpisodeModal({
                 </ul>
               </section>
             )}
-
-            {/* Navegação inferior */}
-            <nav className={styles.navBar} aria-label="Navegação entre episódios">
-              <button
-                className={`${styles.navBarButton} ${!hasPrev ? styles.navBarButtonDisabled : ''}`}
-                onClick={goToPrev}
-                disabled={!hasPrev || loadingNavigation}
-                aria-label="Episódio anterior"
-              >
-                <IconChevronLeft width={18} height={18} />
-                <span>Anterior</span>
-              </button>
-
-              <span className={styles.navBarLabel} aria-live="polite">
-                T{String(episode.seasonNumber).padStart(2, '0')} · E{String(episode.episodeNumber).padStart(2, '0')}
-              </span>
-
-              <button
-                className={`${styles.navBarButton} ${styles.navBarButtonRight}`}
-                onClick={goToNext}
-                disabled={loadingNavigation}
-                aria-label="Próximo episódio"
-              >
-                <span>Próximo</span>
-                <IconChevronRight width={18} height={18} />
-              </button>
-            </nav>
           </div>
         </div>
       </div>
