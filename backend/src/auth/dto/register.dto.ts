@@ -3,7 +3,6 @@ import {
   IsBoolean,
   IsEmail,
   IsString,
-  IsTrue,
   MinLength,
   MaxLength,
   Matches,
@@ -69,6 +68,5 @@ export class RegisterDto {
 
   @ApiProperty({ example: true, description: 'O usuário deve aceitar os Termos e Condições de Uso' })
   @IsBoolean({ message: AUTH_DTO_MESSAGES.TERMS_REQUIRED })
-  @IsTrue({ message: AUTH_DTO_MESSAGES.TERMS_REQUIRED })
   acceptedTerms!: boolean;
 }

@@ -61,6 +61,11 @@
   min-width: 0;
   color: inherit;
   text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
 }
 
 .continueCardWatched {
@@ -298,6 +303,11 @@
   min-width: 0;
   color: inherit;
   text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
 }
 
 .episodeStill {

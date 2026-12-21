@@ -198,67 +198,67 @@
   gap: var(--space-2);
 }
 
-.watchedButton {
-  display: inline-flex;
+.watchedRow {
+  display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-5);
+}
+
+.checkCircle {
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-full);
   border: 2px solid var(--color-border);
-  background-color: transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
-}
-
-.watchedButton:hover:not(:disabled) {
-  border-color: var(--color-progress);
-  color: var(--color-progress);
-}
-
-.watchedButtonActive {
-  border-color: var(--color-progress);
-  background-color: var(--color-progress-bg);
-  color: var(--color-progress);
-}
-
-.watchedButtonActive:hover:not(:disabled) {
-  background-color: rgba(76, 175, 80, 0.3);
-}
-
-.watchedButton:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.watchedButtonIcon {
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-full);
-  border: 2px solid currentColor;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background-color 0.15s;
+  color: var(--color-text-muted);
+  background: none;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.watchedButtonActive .watchedButtonIcon {
+.checkCircle:hover:not(:disabled) {
+  border-color: var(--color-progress);
+  color: var(--color-progress);
+}
+
+.checkCircle:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.checkCircleWatched {
   background-color: var(--color-progress);
   border-color: var(--color-progress);
   color: white;
 }
 
-.watchedButtonLabel {
+.checkCircleWatched:hover:not(:disabled) {
+  background-color: #43a047;
+  border-color: #43a047;
+  color: white;
+}
+
+.rewatchLabel {
+  font-size: 11px;
+  font-weight: 700;
   line-height: 1;
+  color: white;
+  letter-spacing: -0.02em;
+}
+
+.watchedLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
 }
 
 .watchedAt {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-  padding-left: var(--space-2);
+  padding-left: calc(36px + var(--space-3));
 }
 
 /* ---- Seções de conteúdo ---- */

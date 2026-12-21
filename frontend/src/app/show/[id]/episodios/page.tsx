@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import styles from './page.module.css';
 import { tmdbImage } from '@/lib/tmdb-image';
@@ -11,6 +10,7 @@ import { IconCheck, IconChevronDown } from '@/components/icons';
 import { api } from '@/lib/api';
 import { ConfirmMarkPreviousModal } from '@/components/ConfirmMarkPreviousModal/ConfirmMarkPreviousModal';
 import { WatchedEpisodeModal } from '@/components/WatchedEpisodeModal/WatchedEpisodeModal';
+import { EpisodeModal, type EpisodeDetail as EpisodeDetailFull } from '@/components/EpisodeModal/EpisodeModal';
 
 // ---------------------------------------------------------------------------
 // Tipos
@@ -122,6 +122,10 @@ export default function EpisodiosPage() {
   const [loading, setLoading] = useState(true);
   const [openSeasons, setOpenSeasons] = useState<Set<string>>(new Set());
   const [internalShowId, setInternalShowId] = useState<string | null>(null);
+
+  // Modal de detalhes do episódio
+  const [modalEpisode, setModalEpisode] = useState<EpisodeDetailFull | null>(null);
+  const [loadingModal, setLoadingModal] = useState(false);
 
   // Modal "marcar anteriores" — episódio individual
   const [pendingEpisodeId, setPendingEpisodeId] = useState<string | null>(null);
@@ -247,6 +251,39 @@ export default function EpisodiosPage() {
   const totalWatched = seasons.reduce((acc, s) => acc + s.watchedCount, 0);
   const totalEpisodes = seasons.reduce((acc, s) => acc + s.episodeCount, 0);
   const allWatched = totalEpisodes > 0 && totalWatched === totalEpisodes;
+
+  // ---- Abrir modal de detalhes ----
+  async function openEpisodeModal(seasonNumber: number, episodeNumber: number) {
+    setLoadingModal(true);
+    try {
+      const detail = await api.get<EpisodeDetailFull>(
+        `/shows/${showId}/seasons/${seasonNumber}/episodes/${episodeNumber}`,
+      );
+      setModalEpisode(detail);
+    } catch {
+      // Silencioso — falha ao buscar detalhes não impede a navegação
+    } finally {
+      setLoadingModal(false);
+    }
+  }
+
+  // Atualiza o estado local quando o modal altera o status de assistido
+  function handleModalWatchChange(episodeId: string, watched: boolean, rewatchCount: number) {
+    setSeasons((prev) =>
+      prev.map((s) => {
+        const hasEp = s.episodes.some((e) => e.id === episodeId);
+        if (!hasEp) return s;
+        const updatedEps = s.episodes.map((e) =>
+          e.id === episodeId ? { ...e, watched, rewatchCount } : e,
+        );
+        return {
+          ...s,
+          episodes: updatedEps,
+          watchedCount: updatedEps.filter((e) => e.watched).length,
+        };
+      }),
+    );
+  }
 
   // ---- Handlers ----
   function toggleSeason(seasonId: string) {
@@ -774,6 +811,15 @@ export default function EpisodiosPage() {
 
   return (
     <div className={styles.container}>
+      {/* Modal de detalhes do episódio */}
+      {modalEpisode && (
+        <EpisodeModal
+          showTmdbId={showId}
+          initialEpisode={modalEpisode}
+          onClose={() => setModalEpisode(null)}
+          onWatchStatusChange={handleModalWatchChange}
+        />
+      )}
       {pendingEpisodeId && (
         <ConfirmMarkPreviousModal
           onConfirm={async () => {
@@ -836,10 +882,11 @@ export default function EpisodiosPage() {
                   ref={index === anchorIndex ? firstUnwatchedRef : null}
                   className={`${styles.continueCard} ${ep.watched ? styles.continueCardWatched : ''} ${unreleased ? styles.continueCardUnreleased : ''}`}
                 >
-                  <Link
-                    href={`/show/${showId}/episodios/${s.seasonNumber}/${ep.episodeNumber}`}
+                  <button
                     className={styles.continueCardLink}
+                    onClick={() => !unreleased && openEpisodeModal(s.seasonNumber, ep.episodeNumber)}
                     aria-label={`Ver detalhes de ${ep.name}`}
+                    disabled={unreleased || loadingModal}
                   >
                     <div className={styles.continueStill}>
                       {ep.stillPath && (
@@ -857,7 +904,7 @@ export default function EpisodiosPage() {
                       </p>
                       <p className={styles.continueName}>{ep.name}</p>
                     </div>
-                  </Link>
+                  </button>
                   <div className={styles.checkWrapper}>
                     {unreleased ? (
                       <span className={styles.daysLabel}>{formatDaysLabel(days)}</span>
@@ -950,10 +997,11 @@ export default function EpisodiosPage() {
                           key={ep.id}
                           className={`${styles.episodeRow} ${unreleased ? styles.episodeRowUnreleased : ''}`}
                         >
-                          <Link
-                            href={`/show/${showId}/episodios/${season.seasonNumber}/${ep.episodeNumber}`}
+                          <button
                             className={styles.episodeRowLink}
+                            onClick={() => !unreleased && openEpisodeModal(season.seasonNumber, ep.episodeNumber)}
                             aria-label={`Ver detalhes de ${ep.name}`}
+                            disabled={unreleased || loadingModal}
                           >
                             <div className={styles.episodeStill}>
                               {ep.stillPath ? (
@@ -974,7 +1022,7 @@ export default function EpisodiosPage() {
                               </p>
                               <p className={styles.episodeName}>{ep.name}</p>
                             </div>
-                          </Link>
+                          </button>
                           <div className={styles.checkWrapper}>
                             {unreleased ? (
                               <span className={styles.daysLabel}>{formatDaysLabel(days)}</span>

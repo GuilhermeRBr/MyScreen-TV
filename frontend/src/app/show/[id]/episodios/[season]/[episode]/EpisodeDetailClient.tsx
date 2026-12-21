@@ -452,27 +452,32 @@ export function EpisodeDetailClient({
 
           {/* Botão de marcar assistido */}
           <div className={styles.watchedSection}>
-            <button
-              className={`${styles.watchedButton} ${watchStatus.watched ? styles.watchedButtonActive : ''}`}
-              onClick={handleToggleWatched}
-              disabled={loadingStatus}
-              aria-label={
-                watchStatus.watched
-                  ? 'Episódio assistido — clique para ver opções'
-                  : 'Marcar episódio como assistido'
-              }
-            >
-              <div className={styles.watchedButtonIcon}>
-                <IconCheck width={16} height={16} />
-              </div>
-              <span className={styles.watchedButtonLabel}>
+            <div className={styles.watchedRow}>
+              <button
+                className={`${styles.checkCircle} ${watchStatus.watched ? styles.checkCircleWatched : ''}`}
+                onClick={handleToggleWatched}
+                disabled={loadingStatus}
+                aria-label={
+                  watchStatus.watched
+                    ? 'Episódio assistido — clique para ver opções'
+                    : 'Marcar episódio como assistido'
+                }
+              >
+                {watchStatus.watched && watchStatus.rewatchCount > 0 ? (
+                  <span className={styles.rewatchLabel}>{vezes}x</span>
+                ) : (
+                  <IconCheck width={16} height={16} />
+                )}
+              </button>
+
+              <span className={styles.watchedLabel}>
                 {watchStatus.watched
                   ? watchStatus.rewatchCount > 0
                     ? `Assistido ${vezes}x`
                     : 'Assistido'
                   : 'Marcar como assistido'}
               </span>
-            </button>
+            </div>
 
             {watchStatus.watched && watchedAtFormatted && (
               <p className={styles.watchedAt}>

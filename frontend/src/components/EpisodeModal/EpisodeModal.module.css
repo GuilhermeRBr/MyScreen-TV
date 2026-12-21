@@ -1,0 +1,461 @@
+/* ============================================================
+   EpisodeModal — modal de tela cheia
+   ============================================================ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background-color: var(--color-bg-primary);
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.panel {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  /* Respeita a barra de navegação do app */
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+}
+
+.panel::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- Imagem de destaque ---- */
+
+.stillWrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: var(--color-bg-elevated);
+  flex-shrink: 0;
+}
+
+.stillImage {
+  object-fit: cover;
+}
+
+.stillPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bg-elevated);
+}
+
+.stillPlaceholderText {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.stillOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.45) 0%,
+    rgba(0, 0, 0, 0) 40%,
+    var(--color-bg-primary) 100%
+  );
+  pointer-events: none;
+}
+
+/* ---- Barra superior ---- */
+
+.topBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4);
+  z-index: 2;
+}
+
+.closeButton {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background-color: rgba(0, 0, 0, 0.55);
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.15s;
+}
+
+.closeButton:hover {
+  background-color: rgba(0, 0, 0, 0.75);
+}
+
+.episodeCode {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: white;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.topBarSpacer {
+  width: 36px;
+}
+
+/* ---- Check sobreposto na imagem ---- */
+
+.checkOverlay {
+  position: absolute;
+  bottom: calc(-18px);
+  right: var(--space-4);
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-border);
+  background-color: var(--color-bg-card);
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  box-shadow: var(--shadow-md);
+}
+
+.checkOverlay:hover:not(:disabled) {
+  border-color: var(--color-progress);
+  color: var(--color-progress);
+}
+
+.checkOverlay:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.checkOverlayWatched {
+  background-color: var(--color-progress);
+  border-color: var(--color-progress);
+  color: white;
+}
+
+.checkOverlayWatched:hover:not(:disabled) {
+  background-color: #43a047;
+  border-color: #43a047;
+  color: white;
+}
+
+.rewatchLabel {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: white;
+  letter-spacing: -0.02em;
+}
+
+/* ---- Botões de navegação sobre a imagem (desktop) ---- */
+
+.navButton {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background-color: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-primary);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  transition: background-color 0.15s;
+  z-index: 2;
+}
+
+@media (min-width: 768px) {
+  .navButton {
+    display: flex;
+  }
+}
+
+.navButtonPrev { left: var(--space-4); }
+.navButtonNext { right: var(--space-4); }
+
+.navButton:hover:not(:disabled) {
+  background-color: rgba(0, 0, 0, 0.85);
+}
+
+.navButton:active:not(:disabled) {
+  background-color: var(--color-accent);
+}
+
+.navButtonDisabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ---- Barra de loading de navegação ---- */
+
+.loadingBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-accent) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1s linear infinite;
+}
+
+/* ---- Conteúdo ---- */
+
+.content {
+  padding: var(--space-6) var(--space-4) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  /* Espaço para o check sobreposto na imagem */
+  margin-top: var(--space-4);
+}
+
+/* ---- Cabeçalho ---- */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.seasonLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.episodeTitle {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.metaItem svg {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.voteCount {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.watchedAt {
+  font-size: var(--font-size-xs);
+  color: var(--color-progress);
+  font-weight: 500;
+}
+
+/* ---- Seções ---- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: 0.03em;
+}
+
+.overview {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+}
+
+.emptyText {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* ---- Elenco ---- */
+
+.castList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.castItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.castAvatar {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-elevated);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.castAvatarImage {
+  object-fit: cover;
+  border-radius: var(--radius-full);
+}
+
+.castInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.castName {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.castCharacter {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Equipe técnica ---- */
+
+.crewList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.crewItem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.crewJob {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  min-width: 110px;
+  flex-shrink: 0;
+}
+
+.crewName {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* ---- Navegação inferior ---- */
+
+.navBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.navBarButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  min-width: 90px;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.navBarButton:hover:not(:disabled) {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-elevated);
+}
+
+.navBarButtonRight {
+  justify-content: flex-end;
+}
+
+.navBarButtonDisabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.navBarLabel {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  letter-spacing: 0.04em;
+  text-align: center;
+  flex: 1;
+}
+
+/* ---- Animações ---- */
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
