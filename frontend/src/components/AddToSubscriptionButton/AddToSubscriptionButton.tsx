@@ -17,6 +17,7 @@ type ShowStatus =
 
 interface AddToSubscriptionButtonProps {
   showId: string;
+  tmdbId: number;
   initialStatus: ShowStatus;
 }
 
@@ -29,9 +30,9 @@ async function fetchStatus(showId: string): Promise<ShowStatus> {
   }
 }
 
-async function subscribe(showId: string): Promise<boolean> {
+async function subscribe(tmdbId: number): Promise<boolean> {
   try {
-    await api.post('/watch/shows/subscribe', { showId, status: 'PLAN_TO_WATCH' });
+    await api.post('/watch/shows/subscribe', { tmdbId, status: 'PLAN_TO_WATCH' });
     return true;
   } catch {
     return false;
@@ -49,6 +50,7 @@ async function unsubscribe(showId: string): Promise<boolean> {
 
 export function AddToSubscriptionButton({
   showId,
+  tmdbId,
   initialStatus,
 }: AddToSubscriptionButtonProps) {
   const [status, setStatus] = useState<ShowStatus>(initialStatus);
@@ -65,7 +67,7 @@ export function AddToSubscriptionButton({
       setShowConfirm(true);
     } else {
       startTransition(async () => {
-        const ok = await subscribe(showId);
+        const ok = await subscribe(tmdbId);
         if (ok) setStatus('PLAN_TO_WATCH');
       });
     }

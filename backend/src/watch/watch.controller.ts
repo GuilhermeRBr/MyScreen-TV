@@ -339,12 +339,11 @@ export class WatchController {
   @ApiOperation(WATCH_SWAGGER.upsertShowSubscription.operation)
   @ApiResponse({ status: 201, description: WATCH_SWAGGER.upsertShowSubscription.responses[201] })
   @ApiResponse({ status: 401, description: WATCH_SWAGGER.upsertShowSubscription.responses[401] })
-  @ApiResponse({ status: 404, description: WATCH_SWAGGER.upsertShowSubscription.responses[404] })
   upsertShowSubscription(
     @CurrentUser() user: JwtPayload,
     @Body() dto: UpsertShowSubscriptionDto,
   ) {
-    return this.watchService.upsertShowSubscription(user.sub, dto.showId, dto.status);
+    return this.watchService.upsertShowSubscription(user.sub, dto.tmdbId, dto.status);
   }
 
   @Delete('shows/:showId')
