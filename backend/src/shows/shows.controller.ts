@@ -91,6 +91,21 @@ export class ShowsController {
     return this.showsService.getSeasonEpisodes(tmdbId, seasonNumber);
   }
 
+  @Get(':tmdbId/seasons/:seasonNumber/episodes/:episodeNumber')
+  @ApiOperation(SHOWS_SWAGGER.getEpisodeDetail.operation)
+  @ApiParam({ name: 'tmdbId', type: Number, example: 1396 })
+  @ApiParam({ name: 'seasonNumber', type: Number, example: 1 })
+  @ApiParam({ name: 'episodeNumber', type: Number, example: 1 })
+  @ApiResponse({ status: 200, description: SHOWS_SWAGGER.getEpisodeDetail.responses[200] })
+  @ApiResponse({ status: 404, description: SHOWS_SWAGGER.getEpisodeDetail.responses[404] })
+  getEpisodeDetail(
+    @Param('tmdbId', ParseIntPipe) tmdbId: number,
+    @Param('seasonNumber', ParseIntPipe) seasonNumber: number,
+    @Param('episodeNumber', ParseIntPipe) episodeNumber: number,
+  ) {
+    return this.showsService.getEpisodeDetail(tmdbId, seasonNumber, episodeNumber);
+  }
+
   @Get(':tmdbId/recommendations')
   @ApiOperation(SHOWS_SWAGGER.getRecommendations.operation)
   @ApiParam({ name: 'tmdbId', type: Number, example: 1396, description: 'ID da série no TMDB' })

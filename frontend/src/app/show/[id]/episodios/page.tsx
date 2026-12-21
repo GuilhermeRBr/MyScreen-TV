@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import styles from './page.module.css';
 import { tmdbImage } from '@/lib/tmdb-image';
@@ -133,7 +134,7 @@ export default function EpisodiosPage() {
 
   // Ref para o scroll do carrossel "continuar acompanhando"
   const continueScrollRef = useRef<HTMLDivElement>(null);
-  const firstUnwatchedRef = useRef<HTMLButtonElement>(null);
+  const firstUnwatchedRef = useRef<HTMLDivElement>(null);
 
   // Índice do primeiro não assistido fixado na carga inicial — não muda com toggles
   const anchorIndexRef = useRef<number>(-1);
@@ -830,47 +831,52 @@ export default function EpisodiosPage() {
               const unreleased = days !== null && days > 0;
 
               return (
-                <button
+                <div
                   key={ep.id}
                   ref={index === anchorIndex ? firstUnwatchedRef : null}
                   className={`${styles.continueCard} ${ep.watched ? styles.continueCardWatched : ''} ${unreleased ? styles.continueCardUnreleased : ''}`}
-                  onClick={() => !unreleased && toggleEpisode(ep.id)}
-                  aria-label={unreleased ? `${ep.name} — disponível em ${formatDaysLabel(days)}` : `Marcar ${ep.name} como assistido`}
-                  aria-disabled={unreleased}
                 >
-                  <div className={styles.continueStill}>
-                    {ep.stillPath && (
-                      <Image
-                        src={tmdbImage(ep.stillPath, 'w185') ?? ''}
-                        alt={ep.name}
-                        fill
-                        className={styles.continueStillImage}
-                      />
-                    )}
-                  </div>
-                  <div className={styles.continueInfo}>
-                    <p className={styles.continueCode}>
-                      T{String(s.seasonNumber).padStart(2, '0')} | E{String(ep.episodeNumber).padStart(2, '0')}
-                    </p>
-                    <p className={styles.continueName}>{ep.name}</p>
-                  </div>
+                  <Link
+                    href={`/show/${showId}/episodios/${s.seasonNumber}/${ep.episodeNumber}`}
+                    className={styles.continueCardLink}
+                    aria-label={`Ver detalhes de ${ep.name}`}
+                  >
+                    <div className={styles.continueStill}>
+                      {ep.stillPath && (
+                        <Image
+                          src={tmdbImage(ep.stillPath, 'w185') ?? ''}
+                          alt={ep.name}
+                          fill
+                          className={styles.continueStillImage}
+                        />
+                      )}
+                    </div>
+                    <div className={styles.continueInfo}>
+                      <p className={styles.continueCode}>
+                        T{String(s.seasonNumber).padStart(2, '0')} | E{String(ep.episodeNumber).padStart(2, '0')}
+                      </p>
+                      <p className={styles.continueName}>{ep.name}</p>
+                    </div>
+                  </Link>
                   <div className={styles.checkWrapper}>
                     {unreleased ? (
                       <span className={styles.daysLabel}>{formatDaysLabel(days)}</span>
                     ) : (
-                      <div
+                      <button
                         className={`${styles.checkCircle} ${ep.watched ? styles.checkCircleWatched : ''}`}
-                        aria-hidden="true"
+                        onClick={() => toggleEpisode(ep.id)}
+                        aria-label={unreleased ? `${ep.name} — disponível em ${formatDaysLabel(days)}` : `Marcar ${ep.name} como assistido`}
+                        aria-disabled={unreleased}
                       >
                         {ep.watched && ep.rewatchCount > 0 ? (
                           <span className={styles.rewatchLabel}>{ep.rewatchCount + 1}x</span>
                         ) : (
                           <IconCheck width={14} height={14} />
                         )}
-                      </div>
+                      </button>
                     )}
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -940,49 +946,53 @@ export default function EpisodiosPage() {
                       const unreleased = days !== null && days > 0;
 
                       return (
-                        <button
+                        <div
                           key={ep.id}
                           className={`${styles.episodeRow} ${unreleased ? styles.episodeRowUnreleased : ''}`}
-                          onClick={() => !unreleased && toggleEpisode(ep.id)}
-                          aria-label={unreleased ? `${ep.name} — disponível em ${formatDaysLabel(days)}` : `${ep.watched ? 'Desmarcar' : 'Marcar'} episódio ${ep.episodeNumber} como assistido`}
-                          aria-disabled={unreleased}
                         >
-                          <div className={styles.episodeStill}>
-                            {ep.stillPath ? (
-                              <Image
-                                src={tmdbImage(ep.stillPath, 'w185') ?? ''}
-                                alt={ep.name}
-                                fill
-                                className={styles.episodeStillImage}
-                              />
-                            ) : (
-                              <div className={styles.episodeStillPlaceholder} />
-                            )}
-                          </div>
-                          <div className={styles.episodeInfo}>
-                            <p className={styles.episodeCode}>
-                              E{String(ep.episodeNumber).padStart(2, '0')}
-                              {ep.runtime ? ` · ${ep.runtime}min` : ''}
-                            </p>
-                            <p className={styles.episodeName}>{ep.name}</p>
-                          </div>
+                          <Link
+                            href={`/show/${showId}/episodios/${season.seasonNumber}/${ep.episodeNumber}`}
+                            className={styles.episodeRowLink}
+                            aria-label={`Ver detalhes de ${ep.name}`}
+                          >
+                            <div className={styles.episodeStill}>
+                              {ep.stillPath ? (
+                                <Image
+                                  src={tmdbImage(ep.stillPath, 'w185') ?? ''}
+                                  alt={ep.name}
+                                  fill
+                                  className={styles.episodeStillImage}
+                                />
+                              ) : (
+                                <div className={styles.episodeStillPlaceholder} />
+                              )}
+                            </div>
+                            <div className={styles.episodeInfo}>
+                              <p className={styles.episodeCode}>
+                                E{String(ep.episodeNumber).padStart(2, '0')}
+                                {ep.runtime ? ` · ${ep.runtime}min` : ''}
+                              </p>
+                              <p className={styles.episodeName}>{ep.name}</p>
+                            </div>
+                          </Link>
                           <div className={styles.checkWrapper}>
                             {unreleased ? (
                               <span className={styles.daysLabel}>{formatDaysLabel(days)}</span>
                             ) : (
-                              <div
+                              <button
                                 className={`${styles.checkCircle} ${ep.watched ? styles.checkCircleWatched : ''}`}
-                                aria-hidden="true"
+                                onClick={() => toggleEpisode(ep.id)}
+                                aria-label={`${ep.watched ? 'Desmarcar' : 'Marcar'} episódio ${ep.episodeNumber} como assistido`}
                               >
                                 {ep.watched && ep.rewatchCount > 0 ? (
                                   <span className={styles.rewatchLabel}>{ep.rewatchCount + 1}x</span>
                                 ) : (
                                   <IconCheck width={14} height={14} />
                                 )}
-                              </div>
+                              </button>
                             )}
                           </div>
-                        </button>
+                        </div>
                       );
                     })}
                   </div>

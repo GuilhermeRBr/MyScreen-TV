@@ -75,4 +75,15 @@ export const SHOWS_SWAGGER = {
       404: 'Série não encontrada.',
     },
   },
+  getEpisodeDetail: {
+    operation: {
+      summary: 'Detalhes de um episódio',
+      description:
+        'Retorna os detalhes completos de um episódio específico, incluindo sinopse, avaliação, duração, elenco convidado e equipe técnica. Não requer autenticação.',
+    },
+    responses: {
+      200: 'Detalhes do episódio.',
+      404: 'Série, temporada ou episódio não encontrado.',
+    },
+  },
 } as const;

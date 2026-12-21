@@ -374,6 +374,26 @@ export class WatchService {
     return new Map(rows.map((r) => [r.episodeId, r.rewatchCount]));
   }
 
+  async getEpisodeWatchStatus(
+    userId: string,
+    episodeId: string,
+  ): Promise<{ watched: boolean; rewatchCount: number; watchedAt: Date | null }> {
+    const progress = await this.prisma.watchProgress.findUnique({
+      where: { userId_episodeId: { userId, episodeId } },
+      select: { rewatchCount: true, watchedAt: true },
+    });
+
+    if (!progress) {
+      return { watched: false, rewatchCount: 0, watchedAt: null };
+    }
+
+    return {
+      watched: true,
+      rewatchCount: progress.rewatchCount,
+      watchedAt: progress.watchedAt,
+    };
+  }
+
   // ---------------------------------------------------------------------------
   // Filmes
   // ---------------------------------------------------------------------------

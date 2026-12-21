@@ -156,6 +156,21 @@ export class WatchController {
     return { watchedEpisodes };
   }
 
+  @Get('episodes/:episodeId/status')
+  @ApiOperation({
+    summary: 'Status de um episódio individual',
+    description: 'Retorna se o usuário assistiu o episódio, o contador de reassistidas e a data em que assistiu.',
+  })
+  @ApiParam({ name: 'episodeId', description: 'UUID interno do episódio' })
+  @ApiResponse({ status: 200, description: '{ watched, rewatchCount, watchedAt }.' })
+  @ApiResponse({ status: 401, description: 'Não autenticado.' })
+  async getEpisodeStatus(
+    @CurrentUser() user: JwtPayload,
+    @Param('episodeId', ParseUUIDPipe) episodeId: string,
+  ) {
+    return this.watchService.getEpisodeWatchStatus(user.sub, episodeId);
+  }
+
   @Get('shows/:showId/progress')
   @ApiOperation(WATCH_SWAGGER.getShowProgress.operation)
   @ApiParam({ name: 'showId', description: 'UUID da série', example: '550e8400-e29b-41d4-a716-446655440000' })
