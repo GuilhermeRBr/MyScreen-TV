@@ -52,7 +52,6 @@
   aspect-ratio: 16 / 9;
   background-color: var(--color-bg-elevated);
   flex-shrink: 0;
-  border-radius: 16px 16px 0 0;
   overflow: hidden;
 }
 
