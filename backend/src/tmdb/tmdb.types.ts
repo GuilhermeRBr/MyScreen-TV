@@ -46,6 +46,33 @@ export interface TmdbEpisode {
   runtime: number | null;
 }
 
+/** Detalhe completo de um episódio individual — /tv/{id}/season/{n}/episode/{n} */
+export interface TmdbEpisodeDetail {
+  id: number;
+  episode_number: number;
+  season_number: number;
+  name: string;
+  overview: string;
+  still_path: string | null;
+  air_date: string;
+  runtime: number | null;
+  vote_average: number;
+  vote_count: number;
+  crew: Array<{
+    id: number;
+    name: string;
+    job: string;
+    profile_path: string | null;
+  }>;
+  guest_stars: Array<{
+    id: number;
+    name: string;
+    character: string;
+    profile_path: string | null;
+    order: number;
+  }>;
+}
+
 export interface TmdbMovie {
   id: number;
   title: string;

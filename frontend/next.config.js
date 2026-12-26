@@ -20,8 +20,8 @@ const nextConfig = {
     // react-refresh (hot reload) do Next.js exige 'unsafe-eval' em desenvolvimento.
     // Em produção isso é removido para manter a CSP restritiva.
     const scriptSrc = isDev
-      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-      : "script-src 'self' 'unsafe-inline'";
+      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com"
+      : "script-src 'self' 'unsafe-inline' https://www.youtube.com";
 
     // Em dev o webpack se conecta via WebSocket para hot reload e o browser
     // ainda chama o backend diretamente (sem proxy local).
@@ -80,12 +80,12 @@ const nextConfig = {
               "default-src 'self'",
               scriptSrc,
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' https://image.tmdb.org data: blob:",
+              "img-src 'self' https://image.tmdb.org https://img.youtube.com data: blob:",
               "font-src 'self'",
               connectSrc,
               workerSrc,
               // Permite incorporar iframes do YouTube Privacy-Enhanced Mode
-              "frame-src https://www.youtube-nocookie.com",
+              "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
               "frame-ancestors 'none'",
             ].join('; '),
           },

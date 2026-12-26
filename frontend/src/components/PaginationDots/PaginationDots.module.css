@@ -1,0 +1,51 @@
+/* ============================================================
+   PaginationDots — estilo Instagram
+   ============================================================ */
+
+.track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+  transition:
+    width  0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Dot da página atual */
+.dot--active {
+  width: 8px;
+  height: 8px;
+  background-color: #fff;
+}
+
+/* Dot normal (dentro da janela, sem borda) */
+.dot--normal {
+  width: 7px;
+  height: 7px;
+}
+
+/* Penúltima posição nas bordas — levemente menor */
+.dot--second-edge {
+  width: 5px;
+  height: 5px;
+}
+
+/* Extremidade da janela — menor, sinaliza continuidade */
+.dot--edge {
+  width: 3px;
+  height: 3px;
+}

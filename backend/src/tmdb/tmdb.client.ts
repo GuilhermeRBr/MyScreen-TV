@@ -5,6 +5,7 @@ import {
   TmdbAggregateCredits,
   TmdbContentRatings,
   TmdbCredits,
+  TmdbEpisodeDetail,
   TmdbMovie,
   TmdbMovieSearchItem,
   TmdbReleaseDates,
@@ -43,6 +44,16 @@ export class TmdbClient {
 
   async getSeason(showTmdbId: number, seasonNumber: number): Promise<TmdbSeason> {
     return this.get<TmdbSeason>(`/tv/${showTmdbId}/season/${seasonNumber}`);
+  }
+
+  async getEpisodeDetail(
+    showTmdbId: number,
+    seasonNumber: number,
+    episodeNumber: number,
+  ): Promise<TmdbEpisodeDetail> {
+    return this.get<TmdbEpisodeDetail>(
+      `/tv/${showTmdbId}/season/${seasonNumber}/episode/${episodeNumber}`,
+    );
   }
 
   async getMovie(tmdbId: number): Promise<TmdbMovie> {

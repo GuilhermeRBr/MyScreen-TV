@@ -109,6 +109,90 @@ export class ShowsService {
     return season;
   }
 
+  async getEpisodeDetail(
+    tmdbId: number,
+    seasonNumber: number,
+    episodeNumber: number,
+  ) {
+    const { show } = await this.tmdb.upsertShowShallow(tmdbId);
+
+    // Garante que a temporada existe no banco (pode estar em background sync)
+    let season = await this.prisma.season.findUnique({
+      where: { showId_seasonNumber: { showId: show.id, seasonNumber } },
+    });
+
+    if (!season) {
+      try {
+        await this.tmdb.upsertSeason(show.id, tmdbId, seasonNumber);
+      } catch {
+        throw new NotFoundException(SHOWS_MESSAGES.SEASON_NOT_FOUND);
+      }
+      season = await this.prisma.season.findUnique({
+        where: { showId_seasonNumber: { showId: show.id, seasonNumber } },
+      });
+    }
+
+    if (!season) {
+      throw new NotFoundException(SHOWS_MESSAGES.SEASON_NOT_FOUND);
+    }
+
+    // Busca o episódio no banco local
+    const episode = await this.prisma.episode.findUnique({
+      where: {
+        seasonId_episodeNumber: {
+          seasonId: season.id,
+          episodeNumber,
+        },
+      },
+    });
+
+    if (!episode) {
+      throw new NotFoundException(SHOWS_MESSAGES.EPISODE_NOT_FOUND);
+    }
+
+    // Busca detalhes extras diretamente do TMDB (vote_average, elenco convidado)
+    // sem salvar no banco — são dados voláteis e específicos deste endpoint.
+    const tmdbDetail = await this.tmdb.getEpisodeDetail(tmdbId, seasonNumber, episodeNumber);
+
+    const totalEpisodesInSeason = season.episodeCount;
+
+    return {
+      id: episode.id,
+      tmdbId: episode.tmdbId,
+      episodeNumber: episode.episodeNumber,
+      seasonNumber: season.seasonNumber,
+      seasonName: season.name,
+      showId: show.id,
+      showName: show.name,
+      showTmdbId: show.tmdbId,
+      name: episode.name,
+      overview: episode.overview,
+      stillPath: episode.stillPath,
+      airDate: episode.airDate,
+      runtime: episode.runtime,
+      voteAverage: tmdbDetail.vote_average,
+      voteCount: tmdbDetail.vote_count,
+      totalEpisodesInSeason,
+      guestStars: tmdbDetail.guest_stars.slice(0, 10).map((g) => ({
+        id: g.id,
+        name: g.name,
+        character: g.character,
+        profilePath: g.profile_path,
+      })),
+      crew: tmdbDetail.crew
+        .filter((c) =>
+          ['Director', 'Writer', 'Executive Producer'].includes(c.job),
+        )
+        .slice(0, 6)
+        .map((c) => ({
+          id: c.id,
+          name: c.name,
+          job: c.job,
+          profilePath: c.profile_path,
+        })),
+    };
+  }
+
   async getPopular(page = 1) {
     return this.tmdb.getPopularShows(page);
   }
