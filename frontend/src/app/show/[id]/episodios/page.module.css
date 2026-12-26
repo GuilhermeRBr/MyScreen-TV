@@ -33,6 +33,55 @@
   display: none;
 }
 
+/* ---- Wrapper relativo para posicionar os botões de navegação (desktop) ---- */
+
+.continueScrollWrapper {
+  position: relative;
+}
+
+/* Botões de navegação — visíveis apenas no desktop */
+.carouselNavBtn {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .carouselNavBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-elevated);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    transition: background-color 0.15s, opacity 0.15s;
+    flex-shrink: 0;
+  }
+
+  .carouselNavBtn:hover {
+    background-color: var(--color-bg-card);
+  }
+
+  .carouselNavBtnLeft {
+    left: 2px;
+  }
+
+  .carouselNavBtnRight {
+    right: 2px;
+  }
+
+  .carouselNavBtnHidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 .continueCard {
   flex-shrink: 0;
   width: 220px;
