@@ -374,6 +374,26 @@ export class WatchService {
     return new Map(rows.map((r) => [r.episodeId, r.rewatchCount]));
   }
 
+  async getEpisodeWatchStatus(
+    userId: string,
+    episodeId: string,
+  ): Promise<{ watched: boolean; rewatchCount: number; watchedAt: Date | null }> {
+    const progress = await this.prisma.watchProgress.findUnique({
+      where: { userId_episodeId: { userId, episodeId } },
+      select: { rewatchCount: true, watchedAt: true },
+    });
+
+    if (!progress) {
+      return { watched: false, rewatchCount: 0, watchedAt: null };
+    }
+
+    return {
+      watched: true,
+      rewatchCount: progress.rewatchCount,
+      watchedAt: progress.watchedAt,
+    };
+  }
+
   // ---------------------------------------------------------------------------
   // Filmes
   // ---------------------------------------------------------------------------
@@ -822,17 +842,20 @@ export class WatchService {
 
   async upsertShowSubscription(
     userId: string,
-    showId: string,
+    tmdbId: number,
     status: ShowSubscriptionStatus,
   ) {
-    const show = await this.prisma.show.findUnique({
-      where: { id: showId },
-      select: { id: true },
-    });
+    const { show, pendingSeasonNumbers } = await this.tmdb.upsertShowShallow(tmdbId);
 
-    if (!show) {
-      throw new NotFoundException(WATCH_MESSAGES.SHOW_NOT_FOUND);
+    if (pendingSeasonNumbers.length > 0) {
+      await this.showSyncQueue.add(
+        SHOW_SYNC_JOB_NAMES.SYNC_SEASONS,
+        { showId: show.id, showTmdbId: tmdbId, seasonNumbers: pendingSeasonNumbers },
+        { jobId: `sync-seasons-${tmdbId}` },
+      );
     }
+
+    const showId = show.id;
 
     // Se o usuário tem episódios assistidos e está tentando adicionar como PLAN_TO_WATCH,
     // promove automaticamente para WATCHING

@@ -10,6 +10,7 @@ import { serverFetch } from '@/lib/server-fetch';
 
 interface Show {
   id: string;
+  tmdbId: number;
   name: string;
   backdropPath: string | null;
   number_of_seasons?: number;
@@ -123,6 +124,7 @@ export default async function ShowLayout({
         <div className={styles.subscribeButtonWrapper}>
           <AddToSubscriptionButton
             showId={show.id}
+            tmdbId={Number(params.id)}
             initialStatus={subscriptionStatus}
           />
         </div>

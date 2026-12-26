@@ -166,12 +166,11 @@ export const WATCH_SWAGGER = {
     operation: {
       summary: 'Adicionar ou atualizar assinatura de série',
       description:
-        'Cria ou atualiza o status de acompanhamento de uma série (WATCHING, REWATCHING, PAUSED, STOPPED, PLAN_TO_WATCH, NOT_WATCHING_FOR_A_WHILE).',
+        'Cria ou atualiza o status de acompanhamento de uma série pelo ID do TMDB (WATCHING, REWATCHING, PAUSED, STOPPED, PLAN_TO_WATCH, NOT_WATCHING_FOR_A_WHILE). A série é sincronizada automaticamente com o TMDB se necessário.',
     },
     responses: {
       201: 'Assinatura criada ou atualizada.',
       401: 'Não autenticado.',
-      404: 'Série não encontrada.',
     },
   },
   removeShowSubscription: {

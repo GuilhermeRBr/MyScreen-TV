@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { TmdbClient } from './tmdb.client';
+import { TmdbEpisodeDetail } from './tmdb.types';
 import { Show, Season, Episode, Movie } from '@prisma/client';
 
 // Cache de 6 meses conforme termos da TMDB
@@ -508,6 +509,14 @@ export class TmdbService {
   }
 
   // ---------------------------------------------------------------------------
+
+  async getEpisodeDetail(
+    showTmdbId: number,
+    seasonNumber: number,
+    episodeNumber: number,
+  ): Promise<TmdbEpisodeDetail> {
+    return this.tmdb.getEpisodeDetail(showTmdbId, seasonNumber, episodeNumber);
+  }
 
   async getShowTrailerKey(tmdbId: number): Promise<string | null> {
     try {

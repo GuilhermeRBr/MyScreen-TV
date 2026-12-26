@@ -8,19 +8,58 @@
   margin-bottom: var(--space-3);
 }
 
-.iframeWrapper {
+/*
+ * Wrapper: aspect-ratio 16:9 para o estado de thumbnail.
+ * Quando playing=true, recebe width/height inline em px medidos no clique.
+ * max-width: 100% impede que ultrapasse o container pai.
+ */
+.videoWrapper {
   position: relative;
   width: 100%;
-  padding-top: 56.25%; /* 16:9 */
-  border-radius: var(--radius-md);
+  aspect-ratio: 16 / 9;
   overflow: hidden;
-  background-color: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  background-color: #000;
+  max-width: 100%;
 }
 
+/*
+ * Iframe: preenche o wrapper.
+ * Os atributos width/height em px passados no JSX informam ao YouTube
+ * o tamanho para inicializar o player interno.
+ * O CSS garante que o elemento HTML do iframe ocupe 100% do wrapper.
+ */
 .iframe {
+  display: block;
+  border: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.thumbnailBtn {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: none;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  display: block;
+}
+
+.thumbnail {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.playIcon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
