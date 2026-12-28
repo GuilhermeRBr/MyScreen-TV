@@ -14,7 +14,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { JwtPayload, RefreshTokenPayload } from './interfaces/jwt-payload.interface';
 import { Env } from '../env.validation';
-import { User } from '@prisma/client';
+import { Prisma, User } from '@prisma/client';
 import { AUTH_MESSAGES } from './messages/auth.messages';
 import { EmailQueueService } from '../email/email.queue.service';
 
@@ -113,43 +113,55 @@ export class AuthService {
     rawRefreshToken: string,
   ): Promise<TokenPair> {
     const tokenHash = this.hashToken(rawRefreshToken);
+    return this.prisma.$transaction(async (tx) => {
+      const storedToken = await tx.refreshToken.findUnique({
+        where: { tokenHash },
+        include: {
+          user: { select: { id: true, email: true, role: true, isActive: true } },
+        },
+      });
 
-    const storedToken = await this.prisma.refreshToken.findUnique({
-      where: { tokenHash },
-      include: { user: { select: { id: true, email: true, role: true, isActive: true } } },
+      if (
+        !storedToken ||
+        storedToken.userId !== userId ||
+        storedToken.revokedAt !== null ||
+        storedToken.expiresAt <= new Date()
+      ) {
+        throw new UnauthorizedException(AUTH_MESSAGES.INVALID_REFRESH_TOKEN);
+      }
+
+      if (!storedToken.user.isActive) {
+        throw new UnauthorizedException(AUTH_MESSAGES.ACCOUNT_INACTIVE);
+      }
+
+      // A atualização condicional reivindica o token uma única vez. Uma
+      // requisição concorrente encontra count=0 e não recebe novo token.
+      const revoked = await tx.refreshToken.updateMany({
+        where: {
+          id: storedToken.id,
+          revokedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+        data: { revokedAt: new Date() },
+      });
+
+      if (revoked.count !== 1) {
+        throw new UnauthorizedException(AUTH_MESSAGES.INVALID_REFRESH_TOKEN);
+      }
+
+      // Preserva "lembrar de mim" para sessões com mais de 8 dias restantes.
+      const EIGHT_DAYS_MS = 8 * 24 * 60 * 60 * 1000;
+      const remainingMs = storedToken.expiresAt.getTime() - Date.now();
+      const rememberMe = remainingMs > EIGHT_DAYS_MS;
+
+      return this.generateTokenPair(
+        storedToken.user.id,
+        storedToken.user.email,
+        storedToken.user.role,
+        rememberMe,
+        tx,
+      );
     });
-
-    if (
-      !storedToken ||
-      storedToken.userId !== userId ||
-      storedToken.revokedAt !== null ||
-      storedToken.expiresAt < new Date()
-    ) {
-      throw new UnauthorizedException(AUTH_MESSAGES.INVALID_REFRESH_TOKEN);
-    }
-
-    if (!storedToken.user.isActive) {
-      throw new UnauthorizedException(AUTH_MESSAGES.ACCOUNT_INACTIVE);
-    }
-
-    // Revogar token usado (rotação de refresh token)
-    await this.prisma.refreshToken.update({
-      where: { id: storedToken.id },
-      data: { revokedAt: new Date() },
-    });
-
-    // Preserva "lembrar de mim": se o token original expira em mais de 8 dias,
-    // foi criado com o flag ativado — o novo token mantém a mesma duração longa.
-    const EIGHT_DAYS_MS = 8 * 24 * 60 * 60 * 1000;
-    const remainingMs = storedToken.expiresAt.getTime() - Date.now();
-    const rememberMe = remainingMs > EIGHT_DAYS_MS;
-
-    return this.generateTokenPair(
-      storedToken.user.id,
-      storedToken.user.email,
-      storedToken.user.role,
-      rememberMe,
-    );
   }
 
   async logout(rawRefreshToken: string): Promise<void> {
@@ -237,6 +249,7 @@ export class AuthService {
     email: string,
     role: User['role'],
     rememberMe = false,
+    db: Prisma.TransactionClient | PrismaService = this.prisma,
   ): Promise<TokenPair> {
     const accessPayload: JwtPayload = { sub: userId, email, role };
 
@@ -261,7 +274,7 @@ export class AuthService {
     const tokenHash = this.hashToken(refreshToken);
     const expiresAt = this.parseExpiration(refreshExpiration);
 
-    await this.prisma.refreshToken.create({
+    await db.refreshToken.create({
       data: {
         userId,
         tokenHash,

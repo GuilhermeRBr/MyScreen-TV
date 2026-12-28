@@ -59,24 +59,30 @@ export class WatchService {
 
     const showId = episode.season.showId;
 
-    const existing = await this.prisma.watchProgress.findUnique({
-      where: { userId_episodeId: { userId, episodeId } },
-    });
+    // Serializa toggles simultâneos do mesmo usuário. O lock da linha do
+    // usuário garante que a segunda requisição leia o resultado da primeira.
+    const watched = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${userId} FOR UPDATE`;
 
-    if (existing) {
-      await this.prisma.watchProgress.delete({
-        where: { id: existing.id },
+      const existing = await tx.watchProgress.findUnique({
+        where: { userId_episodeId: { userId, episodeId } },
+        select: { id: true },
       });
 
+      if (existing) {
+        await tx.watchProgress.delete({ where: { id: existing.id } });
+        return false;
+      }
+
+      await tx.watchProgress.create({ data: { userId, episodeId } });
+      return true;
+    });
+
+    if (!watched) {
       // Se não sobrou nenhum episódio assistido, volta para PLAN_TO_WATCH
       await this.checkAndRevertWatching(userId, showId);
-
       return { watched: false, rewatchCount: 0 };
     }
-
-    await this.prisma.watchProgress.create({
-      data: { userId, episodeId },
-    });
 
     // Se não tem assinatura ou está como PLAN_TO_WATCH, muda para WATCHING
     await this.checkAndStartWatching(userId, showId);

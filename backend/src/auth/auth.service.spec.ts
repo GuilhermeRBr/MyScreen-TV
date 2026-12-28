@@ -97,6 +97,7 @@ describe('AuthService', () => {
         password: 'password123',
         confirmPassword: 'password123',
         displayName: 'Test User',
+        acceptedTerms: true,
       });
 
       expect(result).not.toHaveProperty('passwordHash');
@@ -117,6 +118,7 @@ describe('AuthService', () => {
           password: 'password123',
           confirmPassword: 'password123',
           displayName: 'New User',
+          acceptedTerms: true,
         }),
       ).rejects.toThrow(BadRequestException);
     });
@@ -135,6 +137,7 @@ describe('AuthService', () => {
           password: 'password123',
           confirmPassword: 'password123',
           displayName: 'New User',
+          acceptedTerms: true,
         }),
       ).rejects.toThrow(BadRequestException);
     });

@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
@@ -19,6 +20,27 @@ import { QueueModule } from './queue/queue.module';
 import { QUEUE_NAMES } from './queue/queue.constants';
 import { HealthModule } from './health/health.module';
 
+const bullBoardModules =
+  process.env['ENABLE_BULL_BOARD'] === 'true'
+    ? [
+        BullBoardModule.forRoot({
+          route: '/queues',
+          adapter: ExpressAdapter,
+        }),
+        BullBoardModule.forFeature({
+          name: QUEUE_NAMES.EMAIL,
+          // @ts-expect-error: @bull-board/api@6 declara peerDep bullmq@^4, mas é compatível
+          // em runtime com bullmq@5. O erro é de tipos apenas — nenhum comportamento é afetado.
+          adapter: BullMQAdapter,
+        }),
+        BullBoardModule.forFeature({
+          name: QUEUE_NAMES.SHOW_SYNC,
+          // @ts-expect-error: mesma razão acima — compatibilidade de tipos bullmq@5 vs @4.
+          adapter: BullMQAdapter,
+        }),
+      ]
+    : [];
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -34,24 +56,8 @@ import { HealthModule } from './health/health.module';
     ]),
     PrismaModule,
     QueueModule,
-    // Bull Board — painel de inspeção de filas.
-    // A rota /queues é protegida por autenticação básica em main.ts.
-    // O painel é registrado sempre, mas só exposto quando ENABLE_BULL_BOARD=true.
-    BullBoardModule.forRoot({
-      route: '/queues',
-      adapter: ExpressAdapter,
-    }),
-    BullBoardModule.forFeature({
-      name: QUEUE_NAMES.EMAIL,
-      // @ts-expect-error: @bull-board/api@6 declara peerDep bullmq@^4, mas é compatível
-      // em runtime com bullmq@5. O erro é de tipos apenas — nenhum comportamento é afetado.
-      adapter: BullMQAdapter,
-    }),
-    BullBoardModule.forFeature({
-      name: QUEUE_NAMES.SHOW_SYNC,
-      // @ts-expect-error: mesma razão acima — compatibilidade de tipos bullmq@5 vs @4.
-      adapter: BullMQAdapter,
-    }),
+    // O painel e sua rota só existem quando explicitamente habilitados.
+    ...bullBoardModules,
     AuthModule,
     UsersModule,
     ShowsModule,

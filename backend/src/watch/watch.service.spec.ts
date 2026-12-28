@@ -1,11 +1,27 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
+import { getQueueToken } from '@nestjs/bullmq';
 import { WatchService } from './watch.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { TmdbService } from '../tmdb/tmdb.service';
+import { QUEUE_NAMES } from '../queue/queue.constants';
+
+const mockTx = {
+  $queryRaw: jest.fn(),
+  watchProgress: {
+    findUnique: jest.fn(),
+    create: jest.fn(),
+    delete: jest.fn(),
+  },
+};
 
 const mockPrisma = {
+  $transaction: jest.fn(
+    async (callback: (tx: typeof mockTx) => Promise<unknown>) => callback(mockTx),
+  ),
   episode: {
     findUnique: jest.fn(),
+    count: jest.fn(),
   },
   watchProgress: {
     findUnique: jest.fn(),
@@ -31,6 +47,9 @@ const mockPrisma = {
   },
   userShowSubscription: {
     findMany: jest.fn(),
+    findUnique: jest.fn(),
+    upsert: jest.fn(),
+    update: jest.fn(),
   },
 };
 
@@ -38,15 +57,21 @@ describe('WatchService', () => {
   let service: WatchService;
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         WatchService,
         { provide: PrismaService, useValue: mockPrisma },
+        { provide: TmdbService, useValue: {} },
+        {
+          provide: getQueueToken(QUEUE_NAMES.SHOW_SYNC),
+          useValue: { add: jest.fn() },
+        },
       ],
     }).compile();
 
     service = module.get<WatchService>(WatchService);
-    jest.clearAllMocks();
+    mockPrisma.userShowSubscription.findUnique.mockResolvedValue(null);
   });
 
   // ---------------------------------------------------------------------------
@@ -58,27 +83,35 @@ describe('WatchService', () => {
     const episodeId = 'ep-1';
 
     it('deve marcar episodio como assistido quando ainda nao assistido', async () => {
-      mockPrisma.episode.findUnique.mockResolvedValue({ id: episodeId });
-      mockPrisma.watchProgress.findUnique.mockResolvedValue(null);
-      mockPrisma.watchProgress.create.mockResolvedValue({ id: 'progress-1' });
+      mockPrisma.episode.findUnique.mockResolvedValue({
+        id: episodeId,
+        season: { showId: 'show-1' },
+      });
+      mockTx.watchProgress.findUnique.mockResolvedValue(null);
+      mockTx.watchProgress.create.mockResolvedValue({ id: 'progress-1' });
 
       const result = await service.toggleEpisodeWatched(userId, episodeId);
 
-      expect(result).toEqual({ watched: true });
-      expect(mockPrisma.watchProgress.create).toHaveBeenCalledWith({
+      expect(result).toEqual({ watched: true, rewatchCount: 0 });
+      expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(mockTx.$queryRaw).toHaveBeenCalledTimes(1);
+      expect(mockTx.watchProgress.create).toHaveBeenCalledWith({
         data: { userId, episodeId },
       });
     });
 
     it('deve desmarcar episodio quando ja assistido', async () => {
-      mockPrisma.episode.findUnique.mockResolvedValue({ id: episodeId });
-      mockPrisma.watchProgress.findUnique.mockResolvedValue({ id: 'progress-1' });
-      mockPrisma.watchProgress.delete.mockResolvedValue({ id: 'progress-1' });
+      mockPrisma.episode.findUnique.mockResolvedValue({
+        id: episodeId,
+        season: { showId: 'show-1' },
+      });
+      mockTx.watchProgress.findUnique.mockResolvedValue({ id: 'progress-1' });
+      mockTx.watchProgress.delete.mockResolvedValue({ id: 'progress-1' });
 
       const result = await service.toggleEpisodeWatched(userId, episodeId);
 
-      expect(result).toEqual({ watched: false });
-      expect(mockPrisma.watchProgress.delete).toHaveBeenCalledWith({
+      expect(result).toEqual({ watched: false, rewatchCount: 0 });
+      expect(mockTx.watchProgress.delete).toHaveBeenCalledWith({
         where: { id: 'progress-1' },
       });
     });
@@ -103,14 +136,14 @@ describe('WatchService', () => {
       mockPrisma.watchProgress.count.mockResolvedValue(150);
       mockPrisma.movieWatch.count.mockResolvedValue(20);
       mockPrisma.watchProgress.findMany.mockResolvedValue([
-        { episode: { runtime: 25 } },
-        { episode: { runtime: 30 } },
-        { episode: { runtime: null } }, // usa fallback de 25min
+        { rewatchCount: 0, episode: { runtime: 25 } },
+        { rewatchCount: 0, episode: { runtime: 30 } },
+        { rewatchCount: 0, episode: { runtime: null } }, // usa fallback de 25min
       ]);
       mockPrisma.movieWatch.findMany.mockResolvedValueOnce([
-        { movie: { runtime: 120 } },
-        { movie: { runtime: 95 } },
-        { movie: { runtime: null } }, // usa fallback de 120min
+        { rewatchCount: 0, movie: { runtime: 120 } },
+        { rewatchCount: 0, movie: { runtime: 95 } },
+        { rewatchCount: 0, movie: { runtime: null } }, // usa fallback de 120min
       ]);
 
       const result = await service.getUserStats(userId);
@@ -118,7 +151,7 @@ describe('WatchService', () => {
       const seriesMinutes = 25 + 30 + 25;   // 80
       const movieMinutes  = 120 + 95 + 120; // 335
 
-      expect(result.totalEpisodesWatched).toBe(150);
+      expect(result.totalEpisodesWatched).toBe(3);
       expect(result.totalMoviesWatched).toBe(20);
       expect(result.seriesMinutesWatched).toBe(seriesMinutes);
       expect(result.moviesMinutesWatched).toBe(movieMinutes);

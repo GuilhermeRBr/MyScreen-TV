@@ -72,6 +72,18 @@ const envSchema = z.object({
     .optional()
     .transform((val) => val === 'true')
     .pipe(z.boolean().default(false)),
+}).superRefine((env, ctx) => {
+  if (
+    env.ENABLE_BULL_BOARD &&
+    (!env.BULL_BOARD_USER?.trim() || !env.BULL_BOARD_PASSWORD?.trim())
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['BULL_BOARD_USER'],
+      message:
+        'BULL_BOARD_USER e BULL_BOARD_PASSWORD são obrigatórios quando ENABLE_BULL_BOARD=true',
+    });
+  }
 });
 
 export type Env = z.infer<typeof envSchema>;
