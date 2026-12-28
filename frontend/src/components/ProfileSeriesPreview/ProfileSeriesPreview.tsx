@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { PosterCard } from '@/components/PosterCard/PosterCard';
+import { IconChevronLeft, IconChevronRight } from '@/components/icons';
 import { api, ApiError } from '@/lib/api';
 import styles from './ProfileSeriesPreview.module.css';
 
@@ -104,15 +105,12 @@ export function ProfileSeriesPreview() {
   return (
     <div className={styles.wrapper}>
       <button
-        className={`${styles.navBtn} ${styles.navPrev}`}
+        className={`${styles.navBtn} ${styles.navPrev} ${!canScrollPrev ? styles.navBtnHidden : ''}`}
         onClick={scrollPrev}
-        disabled={!canScrollPrev}
         aria-label="Rolar para a esquerda"
+        tabIndex={canScrollPrev ? 0 : -1}
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
-          <circle cx="12" cy="12" r="12" fill="currentColor" />
-          <path d="M13.5 8L10.5 12L13.5 16" fill="none" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <IconChevronLeft width={20} height={20} />
       </button>
 
       <div
@@ -131,15 +129,12 @@ export function ProfileSeriesPreview() {
       </div>
 
       <button
-        className={`${styles.navBtn} ${styles.navNext}`}
+        className={`${styles.navBtn} ${styles.navNext} ${!canScrollNext ? styles.navBtnHidden : ''}`}
         onClick={scrollNext}
-        disabled={!canScrollNext}
         aria-label="Rolar para a direita"
+        tabIndex={canScrollNext ? 0 : -1}
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
-          <circle cx="12" cy="12" r="12" fill="currentColor" />
-          <path d="M10.5 8L13.5 12L10.5 16" fill="none" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <IconChevronRight width={20} height={20} />
       </button>
     </div>
   );

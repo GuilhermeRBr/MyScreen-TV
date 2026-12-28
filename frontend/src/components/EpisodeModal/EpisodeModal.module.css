@@ -27,6 +27,22 @@
   animation: slideUp 0.26s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+@media (min-width: 768px) {
+  .overlay {
+    justify-content: center;
+    align-items: center;
+  }
+
+  .panel {
+    flex: none;
+    width: 100%;
+    max-width: 560px;
+    height: 88dvh;
+    margin: 0;
+    animation: scaleIn 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+
 .panel::-webkit-scrollbar {
   display: none;
 }
@@ -522,4 +538,15 @@
 @keyframes shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }

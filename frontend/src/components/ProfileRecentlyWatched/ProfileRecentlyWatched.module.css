@@ -36,39 +36,45 @@
 }
 
 .navBtn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--color-text);
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-  opacity: 0.85;
+  display: none;
 }
 
-.navBtn:hover {
-  opacity: 1;
-}
+@media (min-width: 1024px) {
+  .navBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-elevated);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    transition: background-color 0.15s, opacity 0.15s;
+    padding: 0;
+  }
 
-.navBtn:disabled {
-  opacity: 0;
-  pointer-events: none;
-}
+  .navBtn:hover {
+    background-color: var(--color-bg-card);
+  }
 
-.navPrev {
-  left: 0;
-}
+  .navPrev {
+    left: 2px;
+  }
 
-.navNext {
-  right: 0;
+  .navNext {
+    right: 2px;
+  }
+
+  .navBtnHidden {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .empty {
