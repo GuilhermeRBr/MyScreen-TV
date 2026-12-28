@@ -136,10 +136,12 @@ export function EpisodeModal({
 
   // Bloqueia scroll do body enquanto o modal está aberto
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (typeof document === 'undefined') return;
+    const body = document.body;
+    const prev = body.style.overflow;
+    body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = prev;
+      body.style.overflow = prev;
     };
   }, []);
 
@@ -165,9 +167,10 @@ export function EpisodeModal({
     };
   }, [episode.id]);
 
-  // Volta ao topo do conteúdo ao navegar
+  // Volta ao topo do conteúdo ao navegar e fecha o acordeão de elenco
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+    setCastOpen(false);
   }, [episode.id]);
 
   // ---- Fechar com Esc ----
