@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useParams } from 'next/navigation';
 import styles from './page.module.css';
 import { tmdbImage } from '@/lib/tmdb-image';
-import { IconCheck, IconChevronDown } from '@/components/icons';
+import { IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight } from '@/components/icons';
 import { api } from '@/lib/api';
 import { ConfirmMarkPreviousModal } from '@/components/ConfirmMarkPreviousModal/ConfirmMarkPreviousModal';
 import { WatchedEpisodeModal } from '@/components/WatchedEpisodeModal/WatchedEpisodeModal';
@@ -140,6 +140,10 @@ export default function EpisodiosPage() {
   const continueScrollRef = useRef<HTMLDivElement>(null);
   const firstUnwatchedRef = useRef<HTMLDivElement>(null);
 
+  // Estado dos botões de navegação do carrossel (desktop)
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
   // Índice do primeiro não assistido fixado na carga inicial — não muda com toggles
   const anchorIndexRef = useRef<number>(-1);
   const scrolledRef = useRef(false);
@@ -246,6 +250,35 @@ export default function EpisodiosPage() {
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allFlat.length]); // dispara quando os episódios chegam pela primeira vez
+
+  // ---- Monitora o estado de scroll do carrossel para habilitar/desabilitar botões (desktop) ----
+  useEffect(() => {
+    const container = continueScrollRef.current;
+    if (!container) return;
+
+    function updateScrollButtons() {
+      if (!container) return;
+      setCanScrollLeft(container.scrollLeft > 0);
+      setCanScrollRight(container.scrollLeft + container.clientWidth < container.scrollWidth - 1);
+    }
+
+    updateScrollButtons();
+    container.addEventListener('scroll', updateScrollButtons, { passive: true });
+    const resizeObserver = new ResizeObserver(updateScrollButtons);
+    resizeObserver.observe(container);
+
+    return () => {
+      container.removeEventListener('scroll', updateScrollButtons);
+      resizeObserver.disconnect();
+    };
+  }, [allFlat.length]);
+
+  function scrollCarousel(direction: 'left' | 'right') {
+    const container = continueScrollRef.current;
+    if (!container) return;
+    const scrollAmount = container.clientWidth * 0.75;
+    container.scrollBy({ left: direction === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth' });
+  }
 
   // ---- Totais ----
   const totalWatched = seasons.reduce((acc, s) => acc + s.watchedCount, 0);
@@ -871,7 +904,16 @@ export default function EpisodiosPage() {
       {allFlat.length > 0 && (
         <section className={styles.continueSection}>
           <h2 className={styles.continueSectionTitle}>Continuar acompanhando</h2>
-          <div className={styles.continueScroll} ref={continueScrollRef}>
+          <div className={styles.continueScrollWrapper}>
+            <button
+              className={`${styles.carouselNavBtn} ${styles.carouselNavBtnLeft} ${!canScrollLeft ? styles.carouselNavBtnHidden : ''}`}
+              onClick={() => scrollCarousel('left')}
+              aria-label="Episódios anteriores"
+              tabIndex={canScrollLeft ? 0 : -1}
+            >
+              <IconChevronLeft width={20} height={20} />
+            </button>
+            <div className={styles.continueScroll} ref={continueScrollRef}>
             {allFlat.map(({ episode: ep, season: s }, index) => {
               const days = daysUntilAir(ep.airDate);
               const unreleased = days !== null && days > 0;
@@ -926,6 +968,15 @@ export default function EpisodiosPage() {
                 </div>
               );
             })}
+          </div>
+            <button
+              className={`${styles.carouselNavBtn} ${styles.carouselNavBtnRight} ${!canScrollRight ? styles.carouselNavBtnHidden : ''}`}
+              onClick={() => scrollCarousel('right')}
+              aria-label="Próximos episódios"
+              tabIndex={canScrollRight ? 0 : -1}
+            >
+              <IconChevronRight width={20} height={20} />
+            </button>
           </div>
         </section>
       )}
