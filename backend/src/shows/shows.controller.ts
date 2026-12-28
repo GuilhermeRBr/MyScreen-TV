@@ -5,7 +5,16 @@ import {
   Param,
   ParseIntPipe,
   Query,
+  Post,
+  Body,
+  UseGuards,
+  Req,
 } from '@nestjs/common';
+import { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
+import { UpdateEpisodeExperienceDto } from './dto/update-episode-experience.dto';
+import { EpisodeExperienceService } from './episode-experience.service';
 import {
   ApiTags,
   ApiOperation,
@@ -19,7 +28,34 @@ import { SHOWS_SWAGGER } from './messages/shows.swagger';
 @ApiTags('Shows')
 @Controller('shows')
 export class ShowsController {
-  constructor(private readonly showsService: ShowsService) {}
+  constructor(
+    private readonly showsService: ShowsService,
+    private readonly episodeExperience: EpisodeExperienceService,
+  ) {}
+
+  @Get('episodes/:episodeTmdbId/experience')
+  @UseGuards(OptionalJwtAuthGuard)
+  getEpisodeExperience(
+    @Param('episodeTmdbId', ParseIntPipe) episodeTmdbId: number,
+    @Req() req: Request & { user?: { sub?: string } },
+  ) {
+    return this.episodeExperience.get(episodeTmdbId, req.user?.sub);
+  }
+
+  @Get(':tmdbId/watch-providers')
+  getWatchProviders(@Param('tmdbId', ParseIntPipe) tmdbId: number) {
+    return this.showsService.getBrazilWatchProviders(tmdbId);
+  }
+
+  @Post('episodes/:episodeTmdbId/experience')
+  @UseGuards(JwtAuthGuard)
+  updateEpisodeExperience(
+    @Param('episodeTmdbId', ParseIntPipe) episodeTmdbId: number,
+    @Req() req: Request & { user: { sub: string } },
+    @Body() dto: UpdateEpisodeExperienceDto,
+  ) {
+    return this.episodeExperience.update(episodeTmdbId, req.user.sub, dto);
+  }
 
   @Get('popular')
   @ApiOperation(SHOWS_SWAGGER.getPopular.operation)

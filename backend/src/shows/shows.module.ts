@@ -6,6 +6,7 @@ import { TmdbModule } from '../tmdb/tmdb.module';
 import { QueueModule } from '../queue/queue.module';
 import { QUEUE_NAMES } from '../queue/queue.constants';
 import { ShowSyncProcessor } from './show-sync.processor';
+import { EpisodeExperienceService } from './episode-experience.service';
 
 const workersEnabled = process.env['ENABLE_WORKERS'] === 'true';
 
@@ -18,6 +19,7 @@ const workersEnabled = process.env['ENABLE_WORKERS'] === 'true';
   controllers: [ShowsController],
   providers: [
     ShowsService,
+    EpisodeExperienceService,
     ...(workersEnabled ? [ShowSyncProcessor] : []),
   ],
   exports: [ShowsService],

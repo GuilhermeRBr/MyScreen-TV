@@ -31,6 +31,12 @@ export class TmdbClient {
     return this.get<TmdbShow>(`/tv/${tmdbId}`);
   }
 
+  async getShowWatchProviders(tmdbId: number): Promise<{
+    results: Record<string, { link?: string; flatrate?: Array<{ provider_id: number; provider_name: string; logo_path: string }> }>;
+  }> {
+    return this.getWithoutLanguage(`/tv/${tmdbId}/watch/providers`);
+  }
+
   async getShowCredits(tmdbId: number): Promise<TmdbAggregateCredits> {
     return this.get<TmdbAggregateCredits>(`/tv/${tmdbId}/aggregate_credits`);
   }
