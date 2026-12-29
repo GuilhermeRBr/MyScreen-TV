@@ -16,6 +16,10 @@ export class ShowsService {
     private readonly showSyncQueue: Queue<SyncSeasonsPayload>,
   ) {}
 
+  getBrazilWatchProviders(tmdbId: number) {
+    return this.tmdb.getBrazilWatchProviders(tmdbId);
+  }
+
   async getShowDetail(tmdbId: number) {
     // Sincroniza só o show e o elenco (rápido — 2 chamadas à TMDB em paralelo).
     // As temporadas/episódios são enfileirados para processamento em background.

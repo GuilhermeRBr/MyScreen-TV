@@ -14,6 +14,7 @@ import { WatchedEpisodeModal } from '@/components/WatchedEpisodeModal/WatchedEpi
 import { api } from '@/lib/api';
 import buttonStyles from '@/components/AddToWatchlistButton/AddToWatchlistButton.module.css';
 import menuStyles from '@/components/MovieOptionsMenu/MovieOptionsMenu.module.css';
+import { EpisodeExperience } from '@/components/EpisodeExperience/EpisodeExperience';
 
 type WatchStatus = 'WATCHLIST' | 'WATCHED' | null;
 
@@ -261,6 +262,17 @@ export function MovieWatchButton() {
         <IconPlus width={20} height={20} />
       )}
     </button>
+  );
+}
+
+export function MovieExperienceSection({ movieTmdbId }: { movieTmdbId: number }) {
+  const { status } = useMovieHeader();
+  if (status !== 'WATCHED') return null;
+  return (
+    <EpisodeExperience
+      experiencePath={`/movies/${movieTmdbId}/experience`}
+      providerPath={`/movies/${movieTmdbId}/watch-providers`}
+    />
   );
 }
 
