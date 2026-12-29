@@ -538,7 +538,9 @@ export function EpisodeModal({
               )}
             </header>
 
-            <EpisodeExperience episodeTmdbId={episode.tmdbId} showTmdbId={episode.showTmdbId} />
+            {watchStatus.watched && (
+              <EpisodeExperience episodeTmdbId={episode.tmdbId} showTmdbId={episode.showTmdbId} />
+            )}
 
             {/* Sinopse */}
             <section className={styles.section}>
