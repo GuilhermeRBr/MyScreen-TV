@@ -422,7 +422,7 @@ export class WatchService {
   async toggleMovieWatched(
     userId: string,
     movieId: string,
-  ): Promise<{ watched: boolean; rewatchCount: number }> {
+  ): Promise<{ watched: boolean; rewatchCount: number; watchedAt: Date | null }> {
     const movie = await this.prisma.movie.findUnique({
       where: { id: movieId },
       select: { id: true },
@@ -441,16 +441,17 @@ export class WatchService {
         where: { id: existing.id },
         data: { status: 'WATCHLIST', watchedAt: null, rewatchCount: 0 },
       });
-      return { watched: false, rewatchCount: 0 };
+      return { watched: false, rewatchCount: 0, watchedAt: null };
     }
 
+    const watchedAt = new Date();
     await this.prisma.movieWatch.upsert({
       where: { userId_movieId: { userId, movieId } },
-      create: { userId, movieId, status: 'WATCHED', watchedAt: new Date() },
-      update: { status: 'WATCHED', watchedAt: new Date() },
+      create: { userId, movieId, status: 'WATCHED', watchedAt },
+      update: { status: 'WATCHED', watchedAt },
     });
 
-    return { watched: true, rewatchCount: 0 };
+    return { watched: true, rewatchCount: 0, watchedAt };
   }
 
   async rewatchMovie(

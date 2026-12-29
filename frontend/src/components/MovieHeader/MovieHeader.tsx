@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { IconPlus, IconCheck, IconDots, IconTrash } from '@/components/icons';
 import { ConfirmModal } from '@/components/ConfirmModal/ConfirmModal';
 import { WatchedEpisodeModal } from '@/components/WatchedEpisodeModal/WatchedEpisodeModal';
@@ -23,6 +24,7 @@ type WatchStatus = 'WATCHLIST' | 'WATCHED' | null;
 interface MovieHeaderContextValue {
   movieId: string;
   status: WatchStatus;
+  watchedAt: string | null;
   rewatchCount: number;
   isPending: boolean;
   handleWatchButtonClick: () => void;
@@ -62,18 +64,19 @@ async function addToWatchlist(movieId: string): Promise<boolean> {
   }
 }
 
-async function toggleWatched(movieId: string): Promise<{ status: WatchStatus; rewatchCount: number }> {
+async function toggleWatched(movieId: string): Promise<{ status: WatchStatus; rewatchCount: number; watchedAt: string | null }> {
   try {
-    const data = await api.post<{ watched: boolean; rewatchCount: number }>(
+    const data = await api.post<{ watched: boolean; rewatchCount: number; watchedAt: string | null }>(
       '/watch/movies/toggle',
       { movieId },
     );
     return {
       status: data.watched ? 'WATCHED' : 'WATCHLIST',
       rewatchCount: data.rewatchCount,
+      watchedAt: data.watchedAt,
     };
   } catch {
-    return { status: null, rewatchCount: 0 };
+    return { status: null, rewatchCount: 0, watchedAt: null };
   }
 }
 
@@ -116,15 +119,18 @@ export function MovieHeaderProvider({
   movieId,
   initialStatus,
   initialRewatchCount = 0,
+  initialWatchedAt = null,
   children,
 }: {
   movieId: string;
   initialStatus: WatchStatus;
   initialRewatchCount?: number;
+  initialWatchedAt?: string | null;
   children: ReactNode;
 }) {
   const [status, setStatus] = useState<WatchStatus>(initialStatus);
   const [rewatchCount, setRewatchCount] = useState(initialRewatchCount);
+  const [watchedAt, setWatchedAt] = useState<string | null>(initialWatchedAt);
   const [isPending, startTransition] = useTransition();
   const [showWatchedModal, setShowWatchedModal] = useState(false);
   const router = useRouter();
@@ -148,6 +154,7 @@ export function MovieHeaderProvider({
         if (next.status !== null) {
           setStatus(next.status);
           setRewatchCount(next.rewatchCount);
+          setWatchedAt(next.watchedAt);
         }
       });
     }
@@ -160,6 +167,7 @@ export function MovieHeaderProvider({
       if (next.status !== null) {
         setStatus(next.status);
         setRewatchCount(0);
+        setWatchedAt(next.watchedAt);
       }
     });
   }
@@ -187,6 +195,7 @@ export function MovieHeaderProvider({
       if (ok) {
         setStatus(null);
         setRewatchCount(0);
+        setWatchedAt(null);
         router.refresh();
       }
     });
@@ -197,6 +206,7 @@ export function MovieHeaderProvider({
       value={{
         movieId,
         status,
+        watchedAt,
         rewatchCount,
         isPending,
         handleWatchButtonClick,
@@ -263,6 +273,13 @@ export function MovieWatchButton() {
       )}
     </button>
   );
+}
+
+export function MovieWatchedDate() {
+  const { status, watchedAt } = useMovieHeader();
+  if (status !== 'WATCHED' || !watchedAt) return null;
+  const date = new Date(watchedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+  return <span className="movie-watched-date"><Image src="/icons/watched-eye.svg" alt="" width={20} height={20} unoptimized /><span>{date}</span></span>;
 }
 
 export function MovieExperienceSection({ movieTmdbId }: { movieTmdbId: number }) {
