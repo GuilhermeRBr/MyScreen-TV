@@ -21,7 +21,9 @@ interface Experience {
 }
 interface Providers { link: string | null; providers: Array<{ id: number; name: string; logoPath: string }> }
 
-export function EpisodeExperience({ episodeTmdbId, showTmdbId }: { episodeTmdbId: number; showTmdbId: number }) {
+export function EpisodeExperience({ episodeTmdbId, showTmdbId, experiencePath, providerPath }: { episodeTmdbId?: number; showTmdbId?: number; experiencePath?: string; providerPath?: string }) {
+  const resolvedExperiencePath = experiencePath ?? `/shows/episodes/${episodeTmdbId}/experience`;
+  const resolvedProviderPath = providerPath ?? `/shows/${showTmdbId}/watch-providers`;
   const [data, setData] = useState<Experience | null>(null);
   const [providers, setProviders] = useState<Providers | null>(null);
   const [loading, setLoading] = useState(true);
@@ -32,18 +34,18 @@ export function EpisodeExperience({ episodeTmdbId, showTmdbId }: { episodeTmdbId
     setLoading(true); setError(false);
     try {
       const [experience, platforms] = await Promise.all([
-        api.get<Experience>(`/shows/episodes/${episodeTmdbId}/experience`),
-        api.get<Providers>(`/shows/${showTmdbId}/watch-providers`).catch(() => null),
+        api.get<Experience>(resolvedExperiencePath),
+        api.get<Providers>(resolvedProviderPath).catch(() => null),
       ]);
       setData(experience); setProviders(platforms);
     } catch { setError(true); } finally { setLoading(false); }
-  }, [episodeTmdbId, showTmdbId]);
+  }, [resolvedExperiencePath, resolvedProviderPath]);
   useEffect(() => { void load(); }, [load]);
 
   async function save(patch: { rating?: number | null; watchPlatform?: string | null; feelings?: string[] }) {
     if (saving) return;
     setSaving(true); setError(false);
-    try { setData(await api.post<Experience>(`/shows/episodes/${episodeTmdbId}/experience`, patch)); }
+    try { setData(await api.post<Experience>(resolvedExperiencePath, patch)); }
     catch { setError(true); }
     finally { setSaving(false); }
   }

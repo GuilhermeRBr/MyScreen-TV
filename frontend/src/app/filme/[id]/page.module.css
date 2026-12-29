@@ -9,6 +9,8 @@
   margin-bottom: var(--space-4);
 }
 
+.experienceBlock { margin-bottom: var(--space-4); }
+
 .infoTitle {
   font-size: var(--font-size-md);
   font-weight: 700;

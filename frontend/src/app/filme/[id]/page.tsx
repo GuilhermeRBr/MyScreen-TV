@@ -5,6 +5,7 @@ import { IconStar, IconClock, IconUser } from '@/components/icons';
 import { tmdbImage } from '@/lib/tmdb-image';
 import { HorizontalRow } from '@/components/HorizontalRow/HorizontalRow';
 import { TrailerPlayer } from '@/components/TrailerPlayer/TrailerPlayer';
+import { MovieExperienceSection } from '@/components/MovieHeader/MovieHeader';
 
 interface CastMember {
   id: string;
@@ -83,6 +84,10 @@ export default async function FilmePage({
 
   return (
     <div className={styles.container}>
+      <div className={styles.experienceBlock}>
+        <MovieExperienceSection movieTmdbId={movie.tmdbId} />
+      </div>
+
       <section className={styles.infoBlock} aria-labelledby="info-title">
         <h2 className={styles.infoTitle} id="info-title">
           Informações do filme

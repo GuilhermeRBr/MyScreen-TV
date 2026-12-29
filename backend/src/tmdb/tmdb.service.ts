@@ -18,6 +18,7 @@ export interface UpsertShowShallowResult {
 export class TmdbService {
   private readonly logger = new Logger(TmdbService.name);
   private readonly providerCache = new Map<number, { expiresAt: number; data: { link: string | null; providers: Array<{ id: number; name: string; logoPath: string }> } }>();
+  private readonly movieProviderCache = new Map<number, { expiresAt: number; data: { link: string | null; providers: Array<{ id: number; name: string; logoPath: string }> } }>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -529,6 +530,19 @@ export class TmdbService {
       providers: (br?.flatrate ?? []).map((p) => ({ id: p.provider_id, name: p.provider_name, logoPath: p.logo_path })),
     };
     this.providerCache.set(showTmdbId, { expiresAt: Date.now() + 6 * 60 * 60 * 1000, data });
+    return data;
+  }
+
+  async getBrazilMovieWatchProviders(movieTmdbId: number) {
+    const cached = this.movieProviderCache.get(movieTmdbId);
+    if (cached && cached.expiresAt > Date.now()) return cached.data;
+    const response = await this.tmdb.getMovieWatchProviders(movieTmdbId);
+    const br = response.results?.BR;
+    const data = {
+      link: br?.link ?? null,
+      providers: (br?.flatrate ?? []).map((p) => ({ id: p.provider_id, name: p.provider_name, logoPath: p.logo_path })),
+    };
+    this.movieProviderCache.set(movieTmdbId, { expiresAt: Date.now() + 6 * 60 * 60 * 1000, data });
     return data;
   }
 

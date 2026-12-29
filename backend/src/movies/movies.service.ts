@@ -1,13 +1,28 @@
 import { Injectable } from '@nestjs/common';
 import { TmdbService } from '../tmdb/tmdb.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { MovieExperienceService } from './movie-experience.service';
+import { UpdateEpisodeExperienceDto } from '../shows/dto/update-episode-experience.dto';
 
 @Injectable()
 export class MoviesService {
   constructor(
     private readonly tmdb: TmdbService,
     private readonly prisma: PrismaService,
+    private readonly movieExperience: MovieExperienceService,
   ) {}
+
+  getExperience(tmdbId: number, userId?: string | null) {
+    return this.movieExperience.get(tmdbId, userId);
+  }
+
+  updateExperience(tmdbId: number, userId: string, dto: UpdateEpisodeExperienceDto) {
+    return this.movieExperience.update(tmdbId, userId, dto);
+  }
+
+  getBrazilWatchProviders(tmdbId: number) {
+    return this.tmdb.getBrazilMovieWatchProviders(tmdbId);
+  }
 
   async getMovieDetail(tmdbId: number) {
     const [movie, trailerKey] = await Promise.all([

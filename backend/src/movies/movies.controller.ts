@@ -5,7 +5,15 @@ import {
   Param,
   ParseIntPipe,
   Query,
+  Post,
+  Body,
+  UseGuards,
+  Req,
 } from '@nestjs/common';
+import { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
+import { UpdateEpisodeExperienceDto } from '../shows/dto/update-episode-experience.dto';
 import {
   ApiTags,
   ApiOperation,
@@ -67,6 +75,27 @@ export class MoviesController {
   @ApiResponse({ status: 404, description: MOVIES_SWAGGER.getDetail.responses[404] })
   getDetail(@Param('tmdbId', ParseIntPipe) tmdbId: number) {
     return this.moviesService.getMovieDetail(tmdbId);
+  }
+
+  @Get(':tmdbId/watch-providers')
+  getWatchProviders(@Param('tmdbId', ParseIntPipe) tmdbId: number) {
+    return this.moviesService.getBrazilWatchProviders(tmdbId);
+  }
+
+  @Get(':tmdbId/experience')
+  @UseGuards(OptionalJwtAuthGuard)
+  getExperience(@Param('tmdbId', ParseIntPipe) tmdbId: number, @Req() req: Request & { user?: { sub?: string } }) {
+    return this.moviesService.getExperience(tmdbId, req.user?.sub);
+  }
+
+  @Post(':tmdbId/experience')
+  @UseGuards(JwtAuthGuard)
+  updateExperience(
+    @Param('tmdbId', ParseIntPipe) tmdbId: number,
+    @Req() req: Request & { user: { sub: string } },
+    @Body() dto: UpdateEpisodeExperienceDto,
+  ) {
+    return this.moviesService.updateExperience(tmdbId, req.user.sub, dto);
   }
 
   @Get(':tmdbId/recommendations')
