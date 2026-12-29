@@ -79,6 +79,8 @@
   margin-bottom: var(--space-3);
 }
 
+.castSection { margin-bottom: var(--space-6); }
+
 .castList {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
