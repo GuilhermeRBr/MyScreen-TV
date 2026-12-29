@@ -78,6 +78,7 @@
 
 .unofficialIcon { color: var(--color-accent); }
 .platformName { max-width: 100%; color: var(--color-text-muted); font-size: 0.63rem; line-height: 1.15; text-align: center; text-transform: uppercase; overflow-wrap: anywhere; }
+.platformPercent { color: var(--color-text-primary); font-size: 0.68rem; font-weight: 650; }
 
 .attribution {
   margin: 9px 0 0;

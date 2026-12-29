@@ -16,6 +16,7 @@ const ratingNames = ['Ruim', 'Regular', 'Bom', 'Ótimo', 'Incrível'];
 interface Experience {
   mine: { rating: number | null; watchPlatform: string | null; feelings: string[]; feelingsParticipated: boolean } | null;
   ratings: { total: number; distribution: Array<{ value: number; count: number; percent: number }> };
+  platforms: { total: number; distribution: Array<{ value: string; count: number; percent: number }> };
   feelings: { participants: number; distribution: Array<{ value: string; count: number; percent: number }> };
 }
 interface Providers { link: string | null; providers: Array<{ id: number; name: string; logoPath: string }> }
@@ -61,10 +62,14 @@ export function EpisodeExperience({ episodeTmdbId, showTmdbId }: { episodeTmdbId
     <section className={styles.section} aria-labelledby="platform-title">
       <h2 id="platform-title" className={styles.title}>ONDE VOCÊ ASSISTIU?</h2>
       <div className={styles.platforms}>
-        {platforms.map((p) => <button key={p.value} className={`${styles.platform} ${data.mine?.watchPlatform === p.value ? styles.selected : ''}`} aria-pressed={data.mine?.watchPlatform === p.value} disabled={saving} onClick={() => void save({ watchPlatform: data.mine?.watchPlatform === p.value ? null : p.value })}>
+        {platforms.map((p) => {
+          const stat = data.platforms.distribution.find((item) => item.value === p.value);
+          return <button key={p.value} className={`${styles.platform} ${data.mine?.watchPlatform === p.value ? styles.selected : ''}`} aria-pressed={data.mine?.watchPlatform === p.value} disabled={saving} onClick={() => void save({ watchPlatform: data.mine?.watchPlatform === p.value ? null : p.value })}>
           {p.logoPath ? <Image src={tmdbImage(p.logoPath, 'w92')!} alt="" width={48} height={48} className={styles.logo} /> : <span className={`${styles.platformIcon} ${p.value === 'UNOFFICIAL' ? styles.unofficialIcon : ''}`}>{p.value === 'OTHER' ? '•••' : '◉'}</span>}
           <span className={styles.platformName}>{p.name}</span>
-        </button>)}
+          <small className={styles.platformPercent}>{data.platforms.total ? `${stat?.percent ?? 0}%` : '—'}</small>
+        </button>;
+        })}
       </div>
     </section>
 
