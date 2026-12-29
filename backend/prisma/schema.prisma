@@ -34,6 +34,8 @@ model User {
   subscriptions     UserShowSubscription[]
   watchProgresses   WatchProgress[]
   movieWatches      MovieWatch[]
+  episodeExperiences EpisodeExperience[]
+  movieExperiences   MovieExperience[]
   customLists       CustomList[]
   comments          Comment[]
   notifications     Notification[]
@@ -143,9 +145,30 @@ model Episode {
 
   season          Season          @relation(fields: [seasonId], references: [id], onDelete: Cascade)
   watchProgresses WatchProgress[]
+  experiences     EpisodeExperience[]
 
   @@unique([seasonId, episodeNumber])
   @@map("episodes")
+}
+
+// Preferências sociais independentes, com uma linha por usuário/episódio.
+model EpisodeExperience {
+  id                    String   @id @default(uuid())
+  userId                String
+  episodeId             String
+  rating                Int?
+  watchPlatform         String?
+  feelings              String[] @default([])
+  feelingsParticipated  Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, episodeId])
+  @@index([episodeId])
+  @@map("episode_experiences")
 }
 
 // ---------------------------------------------------------------------------
@@ -219,8 +242,28 @@ model Movie {
 
   movieWatches MovieWatch[]
   movieCasts   MovieCast[]
+  experiences  MovieExperience[]
 
   @@map("movies")
+}
+
+model MovieExperience {
+  id                   String   @id @default(uuid())
+  userId               String
+  movieId              String
+  rating               Int?
+  watchPlatform        String?
+  feelings             String[] @default([])
+  feelingsParticipated Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, movieId])
+  @@index([movieId])
+  @@map("movie_experiences")
 }
 
 // ---------------------------------------------------------------------------

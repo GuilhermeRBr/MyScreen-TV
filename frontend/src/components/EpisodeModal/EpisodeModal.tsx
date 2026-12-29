@@ -17,6 +17,7 @@ import {
 } from '@/components/icons';
 import { WatchedEpisodeModal } from '@/components/WatchedEpisodeModal/WatchedEpisodeModal';
 import { PaginationDots } from '@/components/PaginationDots/PaginationDots';
+import { EpisodeExperience } from '@/components/EpisodeExperience/EpisodeExperience';
 
 // ---------------------------------------------------------------------------
 // Tipos
@@ -536,6 +537,10 @@ export function EpisodeModal({
                 <p className={styles.watchedAt}>Assistido em {watchedAtFormatted}</p>
               )}
             </header>
+
+            {watchStatus.watched && (
+              <EpisodeExperience episodeTmdbId={episode.tmdbId} showTmdbId={episode.showTmdbId} />
+            )}
 
             {/* Sinopse */}
             <section className={styles.section}>

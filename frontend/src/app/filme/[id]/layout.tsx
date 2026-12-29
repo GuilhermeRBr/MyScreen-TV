@@ -116,8 +116,6 @@ export default async function FilmeLayout({
             <MovieWatchButton />
           </div>
         </div>
-      </MovieHeaderProvider>
-
       {/* Meta */}
       <div className={styles.meta}>
         {releaseYear && (
@@ -144,6 +142,7 @@ export default async function FilmeLayout({
       </div>
 
       {children}
+      </MovieHeaderProvider>
     </div>
   );
 }
