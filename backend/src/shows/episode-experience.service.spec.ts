@@ -33,12 +33,12 @@ describe('EpisodeExperienceService', () => {
     expect(result.mine?.feelings).toEqual(['HAPPY']);
   });
 
-  it('substitui o conjunto de sentimentos e preserva participação ao zerar reações', async () => {
+  it('remove a participação ao zerar todas as reações', async () => {
     await service.update(9001, 'user-1', { feelings: [] });
     expect(prisma.episodeExperience.upsert).toHaveBeenCalledWith(expect.objectContaining({
       where: { userId_episodeId: { userId: 'user-1', episodeId: 'episode-1' } },
-      create: expect.objectContaining({ feelings: [], feelingsParticipated: true }),
-      update: { feelings: [], feelingsParticipated: true },
+      create: expect.objectContaining({ feelings: [], feelingsParticipated: false }),
+      update: { feelings: [], feelingsParticipated: false },
     }));
   });
 

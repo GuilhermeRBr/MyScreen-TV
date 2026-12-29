@@ -60,14 +60,12 @@ export function EpisodeExperience({ episodeTmdbId, showTmdbId }: { episodeTmdbId
     {error && <div className={styles.error} role="status">Não foi possível salvar. Tente novamente.</div>}
     <section className={styles.section} aria-labelledby="platform-title">
       <h2 id="platform-title" className={styles.title}>ONDE VOCÊ ASSISTIU?</h2>
-      <p className={styles.note}>Disponibilidade da série no Brasil; sua escolha registra onde você assistiu.</p>
       <div className={styles.platforms}>
         {platforms.map((p) => <button key={p.value} className={`${styles.platform} ${data.mine?.watchPlatform === p.value ? styles.selected : ''}`} aria-pressed={data.mine?.watchPlatform === p.value} disabled={saving} onClick={() => void save({ watchPlatform: data.mine?.watchPlatform === p.value ? null : p.value })}>
           {p.logoPath ? <Image src={tmdbImage(p.logoPath, 'w92')!} alt="" width={48} height={48} className={styles.logo} /> : <span className={`${styles.platformIcon} ${p.value === 'UNOFFICIAL' ? styles.unofficialIcon : ''}`}>{p.value === 'OTHER' ? '•••' : '◉'}</span>}
           <span className={styles.platformName}>{p.name}</span>
         </button>)}
       </div>
-      {providers?.link && <p className={styles.attribution}>Dados de disponibilidade: TMDB / JustWatch. <a href={providers.link} target="_blank" rel="noreferrer">Ver detalhes</a></p>}
     </section>
 
     <section className={styles.section} aria-labelledby="rating-title">
@@ -77,14 +75,14 @@ export function EpisodeExperience({ episodeTmdbId, showTmdbId }: { episodeTmdbId
           const value = i + 1;
           const stat = data.ratings.distribution.find((item) => item.value === value);
           const active = data.mine?.rating === value;
+          const filled = value <= (data.mine?.rating ?? 0);
           return <button key={name} className={`${styles.ratingOption} ${active ? styles.ratingActive : ''}`} disabled={saving} aria-label={`${value} estrelas: ${name}${active ? ', sua avaliação, clique novamente para remover' : ''}`} aria-pressed={active} onClick={() => void save({ rating: active ? null : value })}>
-            <span className={`${styles.star} ${active ? styles.starSelected : ''}`}>★</span>
+            <span className={`${styles.star} ${filled ? styles.starSelected : ''}`}>★</span>
             <span className={styles.ratingName}>{name}</span>
             <span className={styles.ratingPercent}>{data.ratings.total ? `${stat?.percent ?? 0}%` : '—'}</span>
           </button>;
         })}
       </div>
-      {data.ratings.total === 0 && <p className={styles.empty}>Ainda não há avaliações da comunidade.</p>}
     </section>
 
     <section className={styles.section} aria-labelledby="feelings-title">
@@ -98,7 +96,7 @@ export function EpisodeExperience({ episodeTmdbId, showTmdbId }: { episodeTmdbId
           <small className={styles.feelingPercent}>{data.feelings.participants ? `${stat?.percent ?? 0}%` : '—'}</small>
         </button>;
       })}</div>
-      {data.feelings.participants === 0 ? <p className={styles.empty}>Ainda não há reações da comunidade.</p> : <p className={styles.note}>{data.feelings.participants} {data.feelings.participants === 1 ? 'pessoa participou' : 'pessoas participaram'} · percentuais podem somar mais de 100%.</p>}
+      {data.feelings.participants === 0 ? <p className={styles.empty}>Ainda não há reações da comunidade.</p> : <p className={styles.note}>{data.feelings.participants} {data.feelings.participants === 1 ? 'pessoa participou' : 'pessoas participaram'}</p>}
     </section>
   </div>;
 }

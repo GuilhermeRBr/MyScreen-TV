@@ -25,7 +25,7 @@ export class EpisodeExperienceService {
         WHERE "episodeId" = ${episode.id}
         GROUP BY selected.feeling
       `,
-      this.prisma.episodeExperience.count({ where: { episodeId: episode.id, feelingsParticipated: true } }),
+      this.prisma.episodeExperience.count({ where: { episodeId: episode.id, feelingsParticipated: true, feelings: { isEmpty: false } } }),
       userId ? this.prisma.episodeExperience.findUnique({ where: { userId_episodeId: { userId, episodeId: episode.id } }, select: { rating: true, watchPlatform: true, feelings: true, feelingsParticipated: true } }) : null,
     ]);
 
@@ -54,12 +54,12 @@ export class EpisodeExperienceService {
     if (dto.watchPlatform !== undefined) data.watchPlatform = dto.watchPlatform;
     if (dto.feelings !== undefined) {
       data.feelings = [...new Set(dto.feelings)];
-      data.feelingsParticipated = true;
+      data.feelingsParticipated = data.feelings.length > 0;
     }
     // PostgreSQL upsert + unique constraint guarantees one row per user/episode.
     await this.prisma.episodeExperience.upsert({
       where: { userId_episodeId: { userId, episodeId: episode.id } },
-      create: { userId, episodeId: episode.id, rating: dto.rating ?? null, watchPlatform: dto.watchPlatform ?? null, feelings: dto.feelings ? [...new Set(dto.feelings)] : [], feelingsParticipated: dto.feelings !== undefined },
+      create: { userId, episodeId: episode.id, rating: dto.rating ?? null, watchPlatform: dto.watchPlatform ?? null, feelings: dto.feelings ? [...new Set(dto.feelings)] : [], feelingsParticipated: (dto.feelings?.length ?? 0) > 0 },
       update: data,
     });
     return this.get(episodeTmdbId, userId);
