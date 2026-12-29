@@ -76,7 +76,7 @@
   letter-spacing: 0.04em;
 }
 
-.unofficialIcon { color: var(--color-accent); }
+.unofficialIcon { object-fit: contain; background: transparent; }
 .platformName { max-width: 100%; color: var(--color-text-muted); font-size: 0.63rem; line-height: 1.15; text-align: center; text-transform: uppercase; overflow-wrap: anywhere; }
 .platformPercent { color: var(--color-text-primary); font-size: 0.68rem; font-weight: 650; }
 
