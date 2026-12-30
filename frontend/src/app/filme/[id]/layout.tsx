@@ -8,6 +8,7 @@ import {
   MovieHeaderProvider,
   MovieWatchButton,
   MovieOptionsButton,
+  MovieWatchedDate,
 } from '@/components/MovieHeader/MovieHeader';
 import { serverFetch } from '@/lib/server-fetch';
 
@@ -41,7 +42,7 @@ async function getMovie(id: string): Promise<Movie | null> {
   }
 }
 
-async function getWatchStatus(movieId: string): Promise<{ status: WatchStatus; rewatchCount: number }> {
+async function getWatchStatus(movieId: string): Promise<{ status: WatchStatus; rewatchCount: number; watchedAt: string | null }> {
   const apiUrl =
     process.env.BACKEND_URL ??
     process.env.NEXT_PUBLIC_API_URL ??
@@ -53,11 +54,11 @@ async function getWatchStatus(movieId: string): Promise<{ status: WatchStatus; r
       { cache: 'no-store' },
     );
 
-    if (!res.ok) return { status: null, rewatchCount: 0 };
-    const data = (await res.json()) as { status: WatchStatus; rewatchCount: number };
-    return { status: data.status, rewatchCount: data.rewatchCount ?? 0 };
+    if (!res.ok) return { status: null, rewatchCount: 0, watchedAt: null };
+    const data = (await res.json()) as { status: WatchStatus; rewatchCount: number; watchedAt: string | null };
+    return { status: data.status, rewatchCount: data.rewatchCount ?? 0, watchedAt: data.watchedAt ?? null };
   } catch {
-    return { status: null, rewatchCount: 0 };
+    return { status: null, rewatchCount: 0, watchedAt: null };
   }
 }
 
@@ -87,7 +88,7 @@ export default async function FilmeLayout({
 
   return (
     <div className="page-container">
-      <MovieHeaderProvider movieId={movie.id} initialStatus={watchStatus.status} initialRewatchCount={watchStatus.rewatchCount}>
+      <MovieHeaderProvider movieId={movie.id} initialStatus={watchStatus.status} initialRewatchCount={watchStatus.rewatchCount} initialWatchedAt={watchStatus.watchedAt}>
         {/* Backdrop */}
         <div className={styles.backdrop}>
           {backdropUrl && (
@@ -139,6 +140,7 @@ export default async function FilmeLayout({
             {rating}
           </span>
         )}
+        <MovieWatchedDate />
       </div>
 
       {children}

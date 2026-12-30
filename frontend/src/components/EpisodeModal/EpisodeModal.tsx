@@ -531,11 +531,14 @@ export function EpisodeModal({
                     )}
                   </span>
                 )}
+                {watchStatus.watched && watchedAtFormatted && (
+                  <span className={styles.watchedAt}>
+                    <Image src="/icons/watched-eye.svg" alt="" width={20} height={20} unoptimized />
+                    <span>{watchedAtFormatted}</span>
+                  </span>
+                )}
               </div>
 
-              {watchStatus.watched && watchedAtFormatted && (
-                <p className={styles.watchedAt}>Assistido em {watchedAtFormatted}</p>
-              )}
             </header>
 
             {watchStatus.watched && (

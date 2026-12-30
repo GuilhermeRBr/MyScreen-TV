@@ -167,7 +167,7 @@
 
 .checkOverlay:hover:not(:disabled) {
   border-color: var(--color-progress);
-  color: var(--color-progress);
+  color: var(--color-text-primary);
 }
 
 .checkOverlay:disabled {
@@ -315,10 +315,16 @@
 }
 
 .watchedAt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
   font-size: var(--font-size-xs);
-  color: var(--color-progress);
+  color: var(--color-text-primary);
   font-weight: 500;
 }
+
+.watchedAt img { flex: 0 0 auto; }
 
 /* ---- Seções ---- */
 
