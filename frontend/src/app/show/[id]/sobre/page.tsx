@@ -155,7 +155,7 @@ export default async function SobrePage({
 
       {/* Elenco */}
       {show.cast.length > 0 && (
-        <section aria-labelledby="cast-title">
+        <section className={styles.castSection} aria-labelledby="cast-title">
           <h2 className={styles.sectionTitle} id="cast-title">
             Elenco
           </h2>

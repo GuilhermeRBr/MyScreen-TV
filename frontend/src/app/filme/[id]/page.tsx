@@ -140,7 +140,7 @@ export default async function FilmePage({
 
       {/* Elenco */}
       {movie.cast.length > 0 && (
-        <section aria-labelledby="cast-title">
+        <section className={styles.castSection} aria-labelledby="cast-title">
           <h2 className={styles.sectionTitle} id="cast-title">
             Elenco
           </h2>

@@ -67,7 +67,7 @@ export function EpisodeExperience({ episodeTmdbId, showTmdbId, experiencePath, p
         {platforms.map((p) => {
           const stat = data.platforms.distribution.find((item) => item.value === p.value);
           return <button key={p.value} className={`${styles.platform} ${data.mine?.watchPlatform === p.value ? styles.selected : ''}`} aria-pressed={data.mine?.watchPlatform === p.value} disabled={saving} onClick={() => void save({ watchPlatform: data.mine?.watchPlatform === p.value ? null : p.value })}>
-          {p.logoPath ? <Image src={tmdbImage(p.logoPath, 'w92')!} alt="" width={48} height={48} className={styles.logo} /> : <span className={`${styles.platformIcon} ${p.value === 'UNOFFICIAL' ? styles.unofficialIcon : ''}`}>{p.value === 'OTHER' ? '•••' : '◉'}</span>}
+          {p.logoPath ? <Image src={tmdbImage(p.logoPath, 'w92')!} alt="" width={48} height={48} className={styles.logo} /> : p.value === 'UNOFFICIAL' ? <Image src="/icons/skull-eye-patch.svg" alt="" width={48} height={48} unoptimized className={`${styles.platformIcon} ${styles.unofficialIcon}`} /> : <span className={styles.platformIcon}>•••</span>}
           <span className={styles.platformName}>{p.name}</span>
           <small className={styles.platformPercent}>{data.platforms.total ? `${stat?.percent ?? 0}%` : '—'}</small>
         </button>;
