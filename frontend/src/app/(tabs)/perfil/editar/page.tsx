@@ -101,7 +101,7 @@ export default function EditarPerfilPage() {
       await api.patch('/users/me', payload);
       setSuccess(true);
       // Volta para o perfil apos salvar
-      setTimeout(() => router.push('/perfil'), 1200);
+      setTimeout(() => router.push('/perfil/configuracoes'), 1200);
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 400) {
@@ -131,7 +131,7 @@ export default function EditarPerfilPage() {
     <div className={styles.container}>
       {/* Topbar */}
       <header className={styles.topBar}>
-        <Link href="/perfil" className={styles.backButton} aria-label="Voltar para o perfil">
+        <Link href="/perfil/configuracoes" className={styles.backButton} aria-label="Voltar para o perfil">
           <IconChevronLeft width={20} height={20} />
         </Link>
         <h1 className={styles.pageTitle}>Editar perfil</h1>
@@ -267,7 +267,7 @@ export default function EditarPerfilPage() {
 
           {/* Ações */}
           <div className={styles.actions}>
-            <Link href="/perfil" className={styles.cancelButton}>
+            <Link href="/perfil/configuracoes" className={styles.cancelButton}>
               Cancelar
             </Link>
             <button
