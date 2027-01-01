@@ -21,7 +21,7 @@ interface Experience {
 }
 interface Providers { link: string | null; providers: Array<{ id: number; name: string; logoPath: string }> }
 
-export function EpisodeExperience({ episodeTmdbId, showTmdbId, experiencePath, providerPath }: { episodeTmdbId?: number; showTmdbId?: number; experiencePath?: string; providerPath?: string }) {
+export function EpisodeExperience({ episodeTmdbId, showTmdbId, experiencePath, providerPath, includeCinema = false }: { episodeTmdbId?: number; showTmdbId?: number; experiencePath?: string; providerPath?: string; includeCinema?: boolean }) {
   const resolvedExperiencePath = experiencePath ?? `/shows/episodes/${episodeTmdbId}/experience`;
   const resolvedProviderPath = providerPath ?? `/shows/${showTmdbId}/watch-providers`;
   const [data, setData] = useState<Experience | null>(null);
@@ -56,6 +56,7 @@ export function EpisodeExperience({ episodeTmdbId, showTmdbId, experiencePath, p
 
   const platforms = [
     ...(providers?.providers ?? []).map((p) => ({ value: `tmdb:${p.id}`, name: p.name, logoPath: p.logoPath })),
+    ...(includeCinema ? [{ value: 'CINEMA', name: 'Cinema', logoPath: null }] : []),
     { value: 'OTHER', name: 'Outro / não listado', logoPath: null },
     { value: 'UNOFFICIAL', name: 'Fonte não oficial', logoPath: null },
   ];
@@ -67,7 +68,7 @@ export function EpisodeExperience({ episodeTmdbId, showTmdbId, experiencePath, p
         {platforms.map((p) => {
           const stat = data.platforms.distribution.find((item) => item.value === p.value);
           return <button key={p.value} className={`${styles.platform} ${data.mine?.watchPlatform === p.value ? styles.selected : ''}`} aria-pressed={data.mine?.watchPlatform === p.value} disabled={saving} onClick={() => void save({ watchPlatform: data.mine?.watchPlatform === p.value ? null : p.value })}>
-          {p.logoPath ? <Image src={tmdbImage(p.logoPath, 'w92')!} alt="" width={48} height={48} className={styles.logo} /> : p.value === 'UNOFFICIAL' ? <Image src="/icons/skull-eye-patch.svg" alt="" width={48} height={48} unoptimized className={`${styles.platformIcon} ${styles.unofficialIcon}`} /> : <span className={styles.platformIcon}>•••</span>}
+          {p.logoPath ? <Image src={tmdbImage(p.logoPath, 'w92')!} alt="" width={48} height={48} className={styles.logo} /> : p.value === 'UNOFFICIAL' ? <Image src="/icons/skull-eye-patch.svg" alt="" width={48} height={48} unoptimized className={`${styles.platformIcon} ${styles.unofficialIcon}`} /> : p.value === 'CINEMA' ? <Image src="/icons/cinema.svg" alt="" width={48} height={48} unoptimized className={`${styles.platformIcon} ${styles.unofficialIcon}`} /> : <span className={styles.platformIcon}>•••</span>}
           <span className={styles.platformName}>{p.name}</span>
           <small className={styles.platformPercent}>{data.platforms.total ? `${stat?.percent ?? 0}%` : '—'}</small>
         </button>;
