@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
-import { IconDots } from '@/components/icons';
+import { IconDots, IconSettings } from '@/components/icons';
 import { api } from '@/lib/api';
 import { InstallPwaButton } from '@/components/InstallPwaButton/InstallPwaButton';
 import styles from './ProfileMenu.module.css';
@@ -91,6 +91,15 @@ export function ProfileMenu() {
           role="menu"
           aria-label="Opções do perfil"
         >
+          <Link
+            href="/perfil/configuracoes"
+            className={styles.menuItem}
+            role="menuitem"
+            onClick={() => setOpen(false)}
+          >
+            <IconSettings width={16} height={16} />
+            Configurações
+          </Link>
           {isAdmin && (
             <Link
               href="/admin"

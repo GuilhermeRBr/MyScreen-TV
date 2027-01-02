@@ -14,7 +14,7 @@ export class UpdateEpisodeExperienceDto {
   @IsOptional()
   @IsString()
   @MaxLength(80)
-  @Matches(/^(OTHER|UNOFFICIAL|tmdb:\d{1,10})$/)
+  @Matches(/^(OTHER|UNOFFICIAL|CINEMA|tmdb:\d{1,10})$/)
   watchPlatform?: string | null;
 
   @IsOptional()
