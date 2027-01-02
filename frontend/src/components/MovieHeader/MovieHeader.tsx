@@ -289,6 +289,7 @@ export function MovieExperienceSection({ movieTmdbId }: { movieTmdbId: number })
     <EpisodeExperience
       experiencePath={`/movies/${movieTmdbId}/experience`}
       providerPath={`/movies/${movieTmdbId}/watch-providers`}
+      includeCinema
     />
   );
 }
