@@ -28,3 +28,4 @@ export { IconFilmStrip } from './IconFilmStrip';
 export { IconCalendar } from './IconCalendar';
 export { IconTrash } from './IconTrash';
 export { IconSettings } from './IconSettings';
+export { IconUserPen } from './IconUserPen';

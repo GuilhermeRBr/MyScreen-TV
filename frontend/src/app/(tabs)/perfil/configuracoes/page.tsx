@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { IconChevronLeft, IconUser } from '@/components/icons';
+import { IconChevronLeft, IconSettings, IconUserPen } from '@/components/icons';
+import { ProfileEditForm } from '@/components/ProfileEditForm/ProfileEditForm';
 import styles from './page.module.css';
 
 export default function ConfiguracoesPage() {
@@ -15,20 +16,28 @@ export default function ConfiguracoesPage() {
 
       <div className={styles.layout}>
         <aside className={styles.sidebar} aria-label="Menu de configurações">
-          <h2 className={styles.sidebarTitle}>Configurações</h2>
-          <Link href="/perfil/editar" className={styles.sidebarItem} aria-current="page">
-            <IconUser width={18} height={18} />
-            <span>Editar perfil</span>
-          </Link>
+          <div>
+            <div className={styles.brand}>
+              <span className={styles.brandIcon}><IconSettings width={20} height={20} /></span>
+              <div className={styles.brandCopy}>
+                <h2>Configurações</h2>
+                <p>Gerencie sua conta</p>
+              </div>
+            </div>
+            <nav className={styles.navigation} aria-label="Configurações da conta">
+              <Link href="/perfil/configuracoes" className={styles.sidebarItem} aria-current="page" aria-label="Editar perfil">
+                <IconUserPen width={18} height={18} />
+                <span>Editar perfil</span>
+              </Link>
+            </nav>
+          </div>
         </aside>
 
         <main className={styles.content}>
-          <h2 className={styles.contentTitle}>Configurações da conta</h2>
-          <p className={styles.description}>Gerencie seu perfil e suas informações pessoais.</p>
-          <Link href="/perfil/editar" className={styles.editButton}>
-            <IconUser width={18} height={18} />
-            Editar perfil
-          </Link>
+          <header className={styles.contentHeader}>
+            <h2 className={styles.contentTitle}>Editar perfil</h2>
+          </header>
+          <ProfileEditForm embedded />
         </main>
       </div>
     </div>
